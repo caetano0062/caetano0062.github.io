@@ -6,7 +6,10 @@
 <title>Felipe Caetano Bastos</title>
 <meta name="description" content="Analista de Sistemas e Dados WMS. Integrações entre ERP e WMS, PostgreSQL, backend e AWS.">
 <link rel="icon" href="foto.jpg">
-<script>try { document.documentElement.dataset.tema = sessionStorage.getItem('tema') || 'nebulosa'; } catch { document.documentElement.dataset.tema = 'nebulosa'; }</script>
+<script>
+// "#nebulosa" no endereço (botão do perfil do GitHub) abre sempre na nebulosa, mesmo que a aba lembre do clássico.
+try { if (location.hash === '#nebulosa') { sessionStorage.removeItem('tema'); history.replaceState(null, '', location.pathname); } document.documentElement.dataset.tema = sessionStorage.getItem('tema') || 'nebulosa'; } catch { document.documentElement.dataset.tema = 'nebulosa'; }
+</script>
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="nebulosa.css">
 </head>
