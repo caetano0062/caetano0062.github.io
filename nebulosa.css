@@ -1,0 +1,119 @@
+@font-face { font-family: "Neb Titulo"; src: url(fontes/barlow-condensed-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Neb Mono"; src: url(fontes/jetbrains-mono.woff2) format("woff2"); font-display: swap; }
+
+[data-tema="nebulosa"], [data-tema="nebulosa"] body { overflow: hidden; background: #06050c; }
+.pagina { transition: opacity .55s; }
+[data-tema="nebulosa"] .pagina { opacity: 0; }
+
+.neb {
+  --tinta: #ece9f6; --fraco: #a9a3c2; --lilas: #b9b3ff; --areia: #e9dcae; --sol: #ffab3d;
+  --vidro: rgba(13, 10, 26, .84); --risco: rgba(185, 179, 255, .24);
+  --mono: "Neb Mono", ui-monospace, Consolas, monospace; --titulo: "Neb Titulo", "Arial Narrow", sans-serif;
+  position: fixed; inset: 0; z-index: 10; overflow: hidden; color: var(--tinta);
+}
+.neb[hidden], .neb [hidden] { display: none; }
+.neb button, .neb input { font: inherit; color: inherit; }
+.neb button { cursor: pointer; }
+.neb :focus-visible { outline: 2px solid var(--areia); outline-offset: 2px; }
+.neb-tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+
+/* etiquetas */
+.neb-planetas, .neb-orbitas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.neb-orbitas span { position: absolute; left: 0; top: 0; font: 11px/16px var(--mono); color: var(--lilas); opacity: 0; }
+.neb-etq {
+  position: absolute; left: 0; top: 0; padding: 2px 5px; border: 1px solid transparent; background: none; text-align: left;
+  font: 12px/1.35 var(--mono) !important; white-space: nowrap; opacity: 0; pointer-events: none; text-shadow: 0 0 6px #06050c, 0 0 2px #06050c;
+}
+.neb .neb-etq:focus-visible { outline: 0; } /* o foco já acende as linhas e a etiqueta do planeta */
+.neb-etq b { display: block; font-weight: 400; }
+.neb-etq small { display: none; }
+.neb-etq.sol b { color: var(--areia); }
+.neb-etq.cheia { padding: 9px 12px; background: var(--vidro); border-color: var(--risco); max-width: 330px; white-space: normal; width: max-content; z-index: 2; }
+.neb-etq.cheia b { color: #fff; font-size: 13px; }
+.neb-etq.cheia small { display: block; margin-top: 3px; font-size: 11px; color: var(--fraco); }
+.neb-etq.neb-nome { text-align: center; padding: 4px 26px 8px; background: radial-gradient(closest-side, rgba(6, 5, 12, .78), transparent); }
+.neb-nome b { font: 600 clamp(24px, 2.6vw, 36px)/1 var(--titulo); text-transform: uppercase; color: #fff !important; }
+.neb-nome small { display: block; margin-top: 6px; font-size: clamp(11px, 1vw, 13px); color: var(--areia); text-shadow: 0 0 8px #06050c, 0 0 4px #06050c, 0 0 2px #06050c; }
+
+/* controles */
+.neb-topo, .neb-base { transition: opacity .5s; opacity: 0; }
+.neb.viva .neb-topo, .neb.viva .neb-base { opacity: 1; transition-delay: 1.2s; }
+.neb-topo { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
+.neb-topo button, .neb-nav button {
+  min-height: 38px; padding: 0 14px; background: var(--vidro); border: 1px solid var(--risco); border-radius: 4px; font: 12px/1 var(--mono);
+}
+.neb-topo button:hover, .neb-nav button:hover, .neb-nav [aria-pressed="true"], .neb-topo [aria-pressed="true"] { border-color: var(--areia); color: var(--areia); }
+.neb-base { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; pointer-events: none; }
+.neb-base > * { pointer-events: auto; }
+.neb-nav { display: flex; gap: 6px; }
+.neb-nav small { margin-left: 7px; font-size: 11px; color: var(--fraco); }
+
+/* SQL */
+.neb-terminal { width: min(450px, 100%); padding: 12px 14px; background: var(--vidro); border: 1px solid var(--risco); border-radius: 4px; font: 13px/1.6 var(--mono); }
+.neb-saida { min-height: 42px; }
+.neb-terminal label { display: flex; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--risco); }
+.neb-terminal input { flex: 1; min-width: 0; padding: 0; background: none; border: 0; outline: 0 !important; }
+.neb-terminal:focus-within { border-color: var(--areia); }
+.neb-terminal input::placeholder { color: #8780a6; opacity: 1; }
+.sql-linha { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sql-p { color: var(--fraco); }
+.sql-linha:first-child .sql-p, label .sql-p { color: var(--areia); }
+.sql-k { color: var(--lilas); }
+.sql-t { color: var(--sol); }
+.sql-r { color: var(--fraco); overflow-wrap: anywhere; }
+.cursor { display: inline-block; width: 8px; height: 1.1em; vertical-align: -.2em; background: var(--lilas); animation: pisca 1.1s steps(1) infinite; }
+@keyframes pisca { 50% { opacity: 0; } }
+
+/* painel */
+.neb-painel {
+  position: absolute; top: 16px; right: 16px; bottom: 16px; width: min(560px, 44vw); display: flex; flex-direction: column; outline: 0 !important;
+  background: rgba(13, 10, 26, .8); backdrop-filter: blur(16px) saturate(1.2); border: 1px solid var(--risco); border-radius: 6px;
+  opacity: 0; transform: translateX(28px); transition: opacity .3s, transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.neb-painel.aberto { opacity: 1; transform: none; }
+.neb-painel-topo { display: flex; justify-content: space-between; gap: 12px; padding: 16px 16px 14px 24px; border-bottom: 1px solid var(--risco); font: 13px/1.6 var(--mono); }
+.neb-consulta { min-height: 62px; min-width: 0; }
+[data-fechar] { flex: none; width: 40px; height: 40px; background: none; border: 1px solid var(--risco); border-radius: 4px; }
+[data-fechar]:hover { border-color: var(--areia); }
+.neb-corpo { flex: 1; overflow: auto; padding: 22px 24px 28px; overscroll-behavior: contain; scrollbar-color: #57507c transparent; font-size: 15px; line-height: 1.6; }
+.neb-corpo h2 { margin: 0; font: 600 34px/1.08 var(--titulo); text-wrap: balance; }
+.neb-corpo h3 { margin: 26px 0 10px; font: 600 21px/1.2 var(--titulo); }
+.neb-corpo p { margin: 0 0 14px; }
+.neb-corpo .neb-info { margin: 8px 0 20px; font: 13px/1.6 var(--mono); color: var(--areia); }
+.neb-corpo b { color: #fff; }
+.neb-corpo a { color: var(--areia); }
+.neb-corpo ul, .neb-corpo ol { margin: 0 0 16px; padding-left: 1.3em; }
+.neb-corpo li + li { margin-top: 5px; }
+.neb-corpo table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 14px; }
+.neb-corpo th, .neb-corpo td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--risco); vertical-align: top; }
+.neb-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 36px; padding: 0 12px; background: rgba(185, 179, 255, .09); border: 1px solid var(--risco); border-radius: 4px; font: 12px/1.3 var(--mono) !important; text-align: left; }
+.chip.sol, .neb-lista .sol b { color: var(--sol); }
+.chip:hover { border-color: var(--areia); }
+.neb-vizinhos { display: flex; justify-content: space-between; gap: 16px; margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--risco); }
+.neb-vizinhos button { min-height: 40px; padding: 0; background: none; border: 0; font: 12px/1.4 var(--mono); color: var(--fraco); text-align: left; }
+.neb-vizinhos button:last-child { text-align: right; margin-left: auto; }
+.neb-vizinhos button:hover { color: var(--areia); }
+.neb-perfil { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.neb-perfil .foto { width: 92px; height: 92px; border-radius: 50%; border: 1px solid var(--risco); }
+.neb-ficha { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 20px; font: 13px/1.6 var(--mono); }
+.neb-ficha dt { color: var(--fraco); } .neb-ficha dd { margin: 0; padding-left: 14px; border-left: 1px solid var(--risco); }
+.neb-corpo .neb-lista { list-style: none; padding: 0; }
+.neb-lista button { width: 100%; padding: 9px 0; background: none; border: 0; border-bottom: 1px solid var(--risco); text-align: left; }
+.neb-lista b { display: block; font-weight: 500; } .neb-lista small { color: var(--fraco); font-size: 13px; }
+.neb-lista button:hover b { color: var(--areia); }
+.neb-lista li + li { margin: 0; }
+
+.com-painel .neb-topo, .com-painel .neb-base { visibility: hidden; }
+@media (max-width: 1080px) { .neb-base { flex-direction: column-reverse; align-items: flex-start; gap: 8px; } }
+@media (max-width: 860px) {
+  .neb-topo { left: 12px; right: 12px; top: 12px; justify-content: flex-end; gap: 6px; }
+  .neb-topo button { min-height: 44px; padding: 0 9px; font-size: 11px; white-space: nowrap; }
+  .neb-base { left: 12px; right: 12px; bottom: 12px; align-items: stretch; }
+  .neb-nav { overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  .neb-nav button { flex: none; min-height: 44px; }
+  .neb-terminal { width: 100%; font-size: 12px; } .neb-terminal input { font-size: 16px; }
+  .neb-painel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 60%; border-radius: 10px 10px 0 0; transform: translateY(40px); }
+  .neb-painel-topo { padding: 12px 12px 10px 18px; font-size: 12px; } .neb-corpo { padding: 18px 18px 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } .neb.viva .neb-topo, .neb.viva .neb-base { transition-delay: 0s; } }

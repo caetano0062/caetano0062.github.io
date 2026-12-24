@@ -1,0 +1,83 @@
+/* Tema clássico. A nebulosa fica em nebulosa.css. */
+:root {
+  --fundo: #0d1117;
+  --texto: #e6edf3;
+  --apagado: #9198a1;
+  --linha: #3d444d;
+  --botao: #212830;
+  --destaque: #a3cbd9;
+  --tabela: #151b23;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--fundo); color: var(--texto);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  transition: background-color .25s, color .25s;
+}
+a { color: var(--destaque); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; border-radius: 4px; }
+img { max-width: 100%; }
+
+.pagina { max-width: 1000px; margin: 0 auto; padding: 76px 24px 40px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.botoes { position: absolute; top: 20px; right: 24px; z-index: 1; display: flex; gap: 8px; }
+.botoes button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--texto); background: var(--botao); border: 1px solid var(--linha); border-radius: 6px; cursor: pointer;
+}
+.botoes button:hover, .botoes [aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); }
+.botoes svg { width: 16px; height: 16px; fill: currentColor; }
+/* Com espaço sobrando ao lado da página, os botões acompanham a rolagem. */
+@media (min-width: 1500px) { .botoes { position: fixed; } }
+
+/* Player de música, nos dois temas */
+.musica {
+  position: fixed; left: 16px; top: 16px; z-index: 20; width: 252px; padding: 5px;
+  color: #ece9f6; background: #14111f; border: 1px solid #3a3553; border-radius: 14px;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.musica.aberta { opacity: 1; pointer-events: auto; }
+.musica-topo, .musica-pe { display: flex; align-items: center; gap: 2px; }
+/* O Spotify não faz player menor que 80 px: ele é desenhado inteiro e reduzido a 75%. */
+.musica-topo > div { flex: none; width: 212px; height: 60px; overflow: hidden; border-radius: 9px; }
+.musica iframe { display: block; width: 283px; height: 80px; border: 0; border-radius: 12px; transform: scale(.75); transform-origin: 0 0; }
+.musica p { margin: 0; padding: 20px 10px; font-size: 12px; }
+.musica button {
+  flex: none; min-width: 28px; height: 28px; padding: 0; color: inherit; background: none; border: 0; border-radius: 8px; cursor: pointer;
+  font: 12px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.musica button:hover, .musica [aria-current="true"] { color: #e9dcae; }
+.musica-pe { padding-top: 5px; }
+.musica svg { width: 10px; height: 10px; fill: currentColor; vertical-align: -2px; }
+.musica [data-anterior], .musica [data-proxima] { border: 1px solid #3a3553; background: #1d1930; }
+.musica [data-proxima] { padding: 0 10px; }
+.musica [data-anterior]:hover, .musica [data-proxima]:hover { border-color: #e9dcae; }
+.musica .musica-pe [data-lista-musicas] { flex: 1; font-size: 11px; color: #a9a3c2; }
+.musica .musica-pe [data-lista-musicas]:hover { color: #e9dcae; }
+.musica ol { margin: 6px 0 0; padding: 4px 0 0; list-style: none; border-top: 1px solid #3a3553; max-height: 45vh; overflow: auto; }
+.musica li button { width: 100%; height: auto; min-height: 38px; padding: 4px 8px; text-align: left; font-size: 12px; }
+.musica small { display: block; font-size: 10.5px; color: #a9a3c2; }
+
+.conteudo picture img { height: auto; }
+.conteudo > p, .conteudo > details, .conteudo > h3 { margin: 0 0 16px; }
+.conteudo h3 { margin-top: 24px; line-height: 1.25; font-size: 20px; }
+.conteudo summary { cursor: pointer; }
+.conteudo ul, .conteudo ol { padding-left: 2em; margin: 0 0 16px; }
+.conteudo li + li { margin-top: 4px; }
+.conteudo table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0 0 16px; }
+.conteudo th, .conteudo td { padding: 6px 13px; border: 1px solid var(--linha); }
+.conteudo tr:nth-child(2n) { background: var(--tabela); }
+
+@media (max-width: 767px) {
+  .pagina { padding: 72px 14px 28px; }
+  .botoes { top: 14px; right: 14px; }
+  .botoes button { min-height: 44px; }
+  .musica { left: 12px; top: 68px; }
+  .musica button { min-width: 32px; height: 40px; } .musica li button { min-height: 44px; }
+}
+/* No clássico o player fica embaixo, sem cobrir o nome. */
+[data-tema="classico"] .musica { top: auto; bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
