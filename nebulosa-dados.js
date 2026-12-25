@@ -37,6 +37,9 @@ const PROJETOS = [
   { nome: 'Mente em Galáxia', texto: 'O GPT-2 aberto por dentro. Um autoencoder esparso, escrito do zero, separou 4.095 conceitos do modelo e cada um virou uma estrela. Dá para buscar em SQL, ver o que acende em cada palavra e mexer no que ele escreve.',
     stack: 'Python, PyTorch, transformer, autoencoder esparso, WebGL', site: 'https://caetano0062.github.io/mente-em-galaxia/',
     url: 'https://github.com/caetano0062/mente-em-galaxia', liga: ['SQL', 'Jornada Tech AWS', 'Fundamentals of Machine Learning and Artificial Intelligence'] },
+  // Sem url: o repositório é privado, então a ficha não mostra link de código.
+  { nome: 'Juman Byte', texto: 'Jogo 3D de ação feito em grupo. Minha parte foi o combate: espada, vida, inimigos que perseguem o jogador, o chefão e a seta que aponta onde ele está.',
+    stack: 'Unity 6, C#, NavMesh, Input System', liga: [] },
 ];
 
 const CARGOS = [
@@ -68,7 +71,7 @@ export function lerPlanetas() {
     [...detalhes[i].children].filter((e) => !e.matches('summary, br') && !e.querySelector('picture')).map((e) => e.cloneNode(true)) }));
 
   PROJETOS.forEach((p) => criar('projetos', { ...p, sol: true, info: p.stack, corpo: () => {
-    const l = el('p'); if (p.site) l.append(link('Abrir o projeto', p.site), ' · '); l.append(link('Abrir no GitHub', p.url)); return [el('p', p.texto), l];
+    const l = el('p'); if (p.site) l.append(link('Abrir o projeto', p.site), ' · '); l.append(p.url ? link('Abrir no GitHub', p.url) : 'Código em repositório privado'); return [el('p', p.texto), l];
   } }));
 
   Object.entries(STACK).forEach(([grupo, nomes]) => nomes.forEach((nome) =>
