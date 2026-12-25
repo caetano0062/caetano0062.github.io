@@ -10,10 +10,10 @@ export const OBJETIVOS = [
     tem: ['AWS', 'EC2', 'AWS Cloud Practitioner Essentials', 'AWS Cloud Fundamentals'],
     areas: ['Serverless', 'Infra como código', 'Segurança', 'MLOps'] },
   { nome: 'AI Engineer', titulo: 'AI Engineer', info: 'Engenharia de IA', x: 0.46, y: 0.26,
-    tem: ['Jornada Tech AWS', 'Amazon Bedrock', 'AWS GenAI Fundamentals', 'A era dos Agentes de IA'],
+    tem: ['Mente em Galáxia', 'Jornada Tech AWS', 'Amazon Bedrock', 'AWS GenAI Fundamentals', 'A era dos Agentes de IA'],
     areas: ['IA generativa', 'RAG', 'Agentes de IA', 'Deep learning'] },
   { nome: 'Machine Learning', titulo: 'Machine Learning', info: 'Aprendizado de máquina', x: 0.7, y: -0.3,
-    tem: ['Fundamentals of Machine Learning and Artificial Intelligence', 'AWS AI Fundamentals', 'SQL'],
+    tem: ['Mente em Galáxia', 'Fundamentals of Machine Learning and Artificial Intelligence', 'AWS AI Fundamentals', 'SQL'],
     areas: ['Deep learning', 'Estatística', 'Engenharia de dados', 'MLOps'] },
 ];
 

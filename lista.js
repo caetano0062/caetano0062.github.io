@@ -53,7 +53,7 @@ export function criarLista({ aoFechar }) {
   todas.addEventListener('click', () => { const abrir = !abas.some((d) => d.open); abas.forEach((d) => { d.open = abrir; }); rotular(); });
   abas.forEach((d) => d.addEventListener('toggle', rotular));
 
-  const projetos = no('div', 'leitura-projetos', ...itens('projetos').map((p) => no('article', '', no('h3', '', p.nome), ...p.corpo().slice(0, 1), no('p', 'leitura-info', p.info), no('p', '', link('Ver código no GitHub', p.url)))));
+  const projetos = no('div', 'leitura-projetos', ...itens('projetos').map((p) => no('article', '', no('h3', '', p.nome), ...p.corpo().slice(0, 1), no('p', 'leitura-info', p.info), no('p', '', ...(p.site ? [link('Abrir o projeto', p.site), ' · '] : []), link('Ver código no GitHub', p.url)))));
 
   const stack = no('dl', 'leitura-stack', ...Object.entries(GRUPOS).flatMap(([g, rotulo]) => {
     const nomes = itens('stack').filter((p) => p.info === g).map((p) => no('li', '', p.nome));

@@ -34,6 +34,9 @@ const PROJETOS = [
   { nome: 'CinemaAPI', texto: 'API de cinema: filmes, salas, sessões, ingressos e pedidos, documentada com Swagger.',
     stack: 'Node.js, NestJS, TypeScript, Prisma, PostgreSQL',
     url: 'https://github.com/caetano0062/CinemaAPI', liga: ['Node.js', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL'] },
+  { nome: 'Mente em Galáxia', texto: 'O GPT-2 aberto por dentro. Um autoencoder esparso, escrito do zero, separou 4.095 conceitos do modelo e cada um virou uma estrela. Dá para buscar em SQL, ver o que acende em cada palavra e mexer no que ele escreve.',
+    stack: 'Python, PyTorch, transformer, autoencoder esparso, WebGL', site: 'https://caetano0062.github.io/mente-em-galaxia/',
+    url: 'https://github.com/caetano0062/mente-em-galaxia', liga: ['SQL', 'Jornada Tech AWS', 'Fundamentals of Machine Learning and Artificial Intelligence'] },
 ];
 
 const CARGOS = [
@@ -65,7 +68,7 @@ export function lerPlanetas() {
     [...detalhes[i].children].filter((e) => !e.matches('summary, br') && !e.querySelector('picture')).map((e) => e.cloneNode(true)) }));
 
   PROJETOS.forEach((p) => criar('projetos', { ...p, sol: true, info: p.stack, corpo: () => {
-    const l = el('p'); l.append(link('Abrir no GitHub', p.url)); return [el('p', p.texto), l];
+    const l = el('p'); if (p.site) l.append(link('Abrir o projeto', p.site), ' · '); l.append(link('Abrir no GitHub', p.url)); return [el('p', p.texto), l];
   } }));
 
   Object.entries(STACK).forEach(([grupo, nomes]) => nomes.forEach((nome) =>
