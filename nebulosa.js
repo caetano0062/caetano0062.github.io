@@ -1,5 +1,7 @@
 import { ORBITAS, PERFIL, lerPlanetas, lerFicha } from './nebulosa-dados.js';
 import { criarMotor } from './nebulosa-gl.js';
+import { OBJETIVOS, AREAS, criarConstelacao } from './constelacao.js';
+import { criarLista } from './lista.js';
 
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAN = 0.42, TAU = Math.PI * 2;
@@ -136,11 +138,12 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
 <aside class="neb-painel" tabindex="-1" aria-label="Detalhes" hidden>
   <div class="neb-painel-topo"><div class="neb-consulta"></div><button type="button" data-fechar aria-label="Fechar">✕</button></div>
   <div class="neb-corpo"></div>
+  <div class="neb-guia" hidden><i></i><span></span><button type="button" data-pular>Próximo</button><button type="button" data-parar>Parar passeio</button></div>
 </aside>`;
   document.body.append(raiz);
   const $ = (s) => raiz.querySelector(s);
   const tela = $('.neb-tela'), painel = $('.neb-painel'), corpo = $('.neb-corpo'), consulta = $('.neb-consulta'),
-    saida = $('.neb-saida'), entrada = $('.neb-terminal input'), bPasseio = $('[data-passeio]');
+    saida = $('.neb-saida'), entrada = $('.neb-terminal input'), bPasseio = $('[data-passeio]'), guia = $('.neb-guia');
 
   const motor = criarMotor(tela);
   if (!motor) { raiz.remove(); return null; }
@@ -165,7 +168,10 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
   criarEtiqueta(globo, globo.nome, PERFIL.resumo);
   globo.etq.classList.add('neb-nome');
   planetas.forEach((p) => criarEtiqueta(p, p.nome, p.orbita === 'experiencias' ? p.titulo : p.info));
+  const bCeu = no('button', '', 'Objetivos'); bCeu.type = 'button'; bCeu.append(no('small', '', OBJETIVOS.length)); bCeu.addEventListener('click', () => (noCeu && painel.hidden ? voltarCeu() : verCeu()));
+  const ceu = criarConstelacao({ calmo, cores: COR, etiquetas: $('.neb-planetas'), aoClicar: (e) => abrirObjetivo(e) });
   ORBITAS.forEach((o) => {
+    if (o.id === 'contato') $('.neb-nav').append(bCeu);
     o.etq = no('span', '', o.id); $('.neb-orbitas').append(o.etq);
     const b = no('button', '', o.nome); b.type = 'button'; b.append(no('small', '', o.itens.length));
     b.addEventListener('click', () => verOrbita(o)); $('.neb-nav').append(b); o.botao = b;
@@ -177,6 +183,7 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
   let intro = 0, introAlvo = 0, introFim = null, introDur = 1;
   let foco = null, perto = null, aberto = null, ativo = null, ativoRaios = [], cresce = 0, orbita = null;
   let passeio = null, idle = 0;
+  let noCeu = false, objetivo = null, estrelaPerto = null; // constelação aberta, objetivo no painel, estrela sob o mouse
   const cam = { yaw: 0.5, inc: 0.5, dist: 9, x: 0, y: 0, z: 0, dx: 0, dy: 0 }, alvo = { ...cam };
   const mouse = { x: -9, y: -9, nx: 0, ny: 0, forca: 0, on: false, sx: 0, sy: 0 };
   const ondas = new Float32Array(16).fill(-99); let nOnda = 0;
@@ -188,20 +195,64 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
   const dFixas = new Float32Array(8 * 9000), dAtivas = new Float32Array(8 * 9000), dPontos = new Float32Array(8 * 64), dFaiscas = new Float32Array(8 * 1600);
 
   const largo = () => W > 860;
+  // Lugar da constelação no espaço: atrás da galáxia, no ponto que a vista inicial enxerga no alto.
+  const YAW = 0.5, INC_CEU = 0.16; let yawCeu = YAW;
+  const maisPerto = (a) => a + Math.round((cam.yaw - a) / TAU) * TAU; // mesma direção, sem dar a volta inteira
+  function prenderCeu() {
+    const cp = Math.cos(inclBase), sp = Math.sin(inclBase), cy = Math.cos(YAW), sy = Math.sin(YAW), fundo = base + 15;
+    const b = [cp * sy, sp, cp * cy], r = [cy, 0, -sy], u = [b[1] * r[2] - b[2] * r[1], b[2] * r[0] - b[0] * r[2], b[0] * r[1] - b[1] * r[0]];
+    const tam = largo() ? lim(H * 0.115, 76, 104) : 58, nx = largo() ? -0.4 : 1 - 2 * (tam + 16) / W, ny = largo() ? 0.71 : 1 - 2 * (68 + tam * 0.62) / H;
+    const C = [0, 1, 2].map((i) => b[i] * base + (r[i] * nx * TAN * asp + u[i] * ny * TAN - b[i]) * fundo);
+    ceu.ancorar({ C, r, u, S: tam * fundo * 2 * TAN / H, fundo }); yawCeu = Math.atan2(-C[0], -C[2]);
+  }
   function medir() {
     W = innerWidth; H = innerHeight; asp = W / H;
     dpr = Math.min(devicePixelRatio || 1, cheio ? 1.75 : 2) * (fracao < 1 ? 0.75 : 1);
     motor.tamanho(Math.round(W * dpr), Math.round(H * dpr));
     base = lim(5.1 / (TAN * asp), 7.4, 13.5); inclBase = asp < 0.8 ? 0.95 : 0.46;
+    prenderCeu();
   }
-  const centralizar = () => { alvo.x = alvo.y = alvo.z = 0; alvo.dist = base; alvo.inc = inclBase; alvo.dx = 0; alvo.dy = 0; orbita = null; marcarNav(); };
-  const marcarNav = () => ORBITAS.forEach((o) => o.botao.setAttribute('aria-pressed', o === orbita));
+  const centralizar = () => { alvo.x = alvo.y = alvo.z = 0; alvo.dist = base; alvo.inc = inclBase; alvo.dx = 0; alvo.dy = 0; orbita = null; noCeu = false; ceu.tornarFocavel(false); marcarNav(); };
+  const marcarNav = () => { ORBITAS.forEach((o) => o.botao.setAttribute('aria-pressed', o === orbita)); bCeu.setAttribute('aria-pressed', noCeu); };
 
   /* ---------- Ações ---------- */
   const falar = (sql, resp) => digitar(saida, sql, resp);
 
-  function abrir(p) {
-    parar(); aberto = p; perto = null; foco = null; orbita = null; marcarNav();
+  /* ---------- Constelação dos objetivos ---------- */
+  // A câmera "olha para cima": a galáxia desce para o horizonte e o céu fica livre.
+  function olharCeu() {
+    orbita = null; noCeu = true; ceu.tornarFocavel(true); marcarNav();
+    alvo.x = alvo.y = alvo.z = 0; alvo.dist = base * 1.12; alvo.inc = INC_CEU; alvo.yaw = maisPerto(yawCeu); alvo.dx = 0; alvo.dy = largo() ? -0.74 : -0.9;
+  }
+  function verCeu() {
+    parar(); fechar(); olharCeu(); foco = null; falar('select nome, areas from objetivos;', linhas(OBJETIVOS.length));
+  }
+  function voltarCeu() { centralizar(); alvo.yaw = maisPerto(YAW); falar('select * from galaxia;', linhas(planetas.length)); }
+  const deixarCeu = () => { if (noCeu) { noCeu = false; objetivo = null; if (painel.hidden) centralizar(); } };
+  const sqlObjetivo = (o) => `select * from objetivos\nwhere nome = '${o.nome}';`;
+
+  // e pode ser um objetivo ou uma área; a área abre o objetivo dela, já destacada.
+  function abrirObjetivo(e, noPasseio) {
+    const o = ceu.dono(e), i = ceu.grandes.indexOf(o), n = ceu.grandes.length;
+    if (!noPasseio) parar(); aberto = null; perto = null; foco = null; objetivo = o; corpo.textContent = '';
+    digitar(consulta, sqlObjetivo(o), linhas(1));
+    corpo.append(no('h2', '', o.titulo), no('p', 'neb-info', `${o.info} · objetivo de carreira`), no('h3', '', 'Áreas ligadas'));
+    const ul = no('ul', 'neb-areas');
+    o.areas.forEach((nome) => { const li = no('li', nome === e.nome ? 'escolhida' : ''); li.append(no('b', '', nome), no('span', '', AREAS[nome].texto)); ul.append(li); });
+    corpo.append(ul);
+    const tem = o.tem.map((nome) => planetas.find((p) => p.nome === nome)).filter(Boolean);
+    if (tem.length) { corpo.append(no('h3', '', 'O que já tenho nessa direção')); const d = no('div', 'neb-links'); tem.forEach((p) => d.append(chip(p))); corpo.append(d); }
+    const nav = no('div', 'neb-vizinhos');
+    [['← ', ceu.grandes[(i + n - 1) % n]], ['', ceu.grandes[(i + 1) % n], ' →']].forEach(([a, q, b = '']) => {
+      const bt = no('button', '', a + q.nome + b); bt.type = 'button'; bt.onclick = () => abrirObjetivo(q); nav.append(bt);
+    });
+    corpo.append(nav); mostrarPainel(null); olharCeu(); if (largo()) alvo.dx = -0.36;
+    if (e.n && ceu.abertura > 0.5) lancarOnda(e.n[0], e.n[1], true);
+  }
+
+  function abrir(p, noPasseio) {
+    noCeu = false; objetivo = null; ceu.tornarFocavel(false);
+    if (!noPasseio) parar(); aberto = p; perto = null; foco = null; orbita = null; marcarNav();
     corpo.textContent = '';
     if (p.globo) {
       digitar(consulta, "select * from perfil\nwhere usuario = 'caetano0062' \\gx", linhas(1));
@@ -232,23 +283,30 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
 
   function mostrarPainel(p) {
     painel.hidden = false; corpo.scrollTop = 0; raiz.classList.add('com-painel');
-    requestAnimationFrame(() => painel.classList.add('aberto')); painel.focus({ preventScroll: true });
+    requestAnimationFrame(() => painel.classList.add('aberto')); if (!passeio) painel.focus({ preventScroll: true });
     alvo.dist = p ? (p.globo ? 5.2 : 4.3) : base; alvo.inc = p && !p.globo ? 0.34 : inclBase;
     if (largo()) { alvo.dx = -0.36; alvo.dy = 0; } else { alvo.dx = 0; alvo.dy = 0.5; }
   }
 
   function fechar() {
     if (painel.hidden) return false;
-    const p = aberto; aberto = null; painel.classList.remove('aberto'); raiz.classList.remove('com-painel');
+    const p = aberto || objetivo, eraCeu = noCeu && objetivo; aberto = null; objetivo = null; painel.classList.remove('aberto'); raiz.classList.remove('com-painel');
     const tinha = painel.contains(document.activeElement);
     painel.hidden = true; if (tinha && p) p.etq.focus({ preventScroll: true });
-    foco = null; centralizar(); falar('select * from galaxia;', linhas(planetas.length)); return true;
+    foco = null;
+    if (eraCeu) { olharCeu(); falar('select nome, areas from objetivos;', linhas(OBJETIVOS.length)); return true; }
+    centralizar(); falar('select * from galaxia;', linhas(planetas.length)); return true;
   }
 
-  function listar(sql, achados = planetas) {
-    parar(); aberto = null; foco = null; corpo.textContent = '';
+  // Página de leitura em tela inteira. A galáxia fica parada atrás enquanto ela está aberta.
+  const lista = criarLista({ aoFechar: () => fecharLista() }); raiz.append(lista.tela);
+  const inerte = (sim) => [...raiz.children].forEach((e) => { if (e !== lista.tela) e.inert = sim; });
+  function abrirLista() { deixarCeu(); fechar(); parar(); inerte(true); lista.abrir(); }
+  function fecharLista() { if (!lista.aberta) return false; lista.fechar(); inerte(false); $('[data-lista]').focus({ preventScroll: true }); return true; }
+
+  function listar(sql, achados) {
+    deixarCeu(); parar(); aberto = null; foco = null; corpo.textContent = '';
     digitar(consulta, sql, linhas(achados.length));
-    if (achados === planetas) corpo.append(chip(globo));
     ORBITAS.forEach((o) => {
       const itens = o.itens.filter((p) => achados.includes(p)); if (!itens.length) return;
       corpo.append(no('h3', '', o.nome)); const ul = no('ul', 'neb-lista');
@@ -262,7 +320,7 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
   }
 
   function verOrbita(o) {
-    parar(); fechar(); foco = null;
+    deixarCeu(); parar(); fechar(); foco = null;
     if (orbita === o) { centralizar(); falar('select * from galaxia;', linhas(planetas.length)); return; }
     orbita = o; marcarNav(); alvo.x = alvo.y = alvo.z = 0;
     alvo.dist = lim(o.raio * (asp < 0.8 ? 5 : 2.05), 3.6, asp < 0.8 ? 17 : 9.5); alvo.inc = asp < 0.8 ? 1.05 : 0.66;
@@ -281,13 +339,41 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
   const faisca = (x, y, vx, vy, vida, tam, cor) => { if (faiscas.length < 1100) faiscas.push({ x, y, vx, vy, vida, v0: vida, tam, cor }); };
   function explodir(p) { if (p.tela) lancarOnda(p.tela[0], p.tela[1], true); }
 
-  function parar() { if (!passeio) return; passeio = null; bPasseio.setAttribute('aria-pressed', 'false'); bPasseio.textContent = 'Passeio'; centralizar(); }
+  function parar() { if (!passeio) return; passeio = null; bPasseio.setAttribute('aria-pressed', 'false'); bPasseio.textContent = 'Passeio'; guia.hidden = true; if (painel.hidden) { if (noCeu) voltarCeu(); else centralizar(); } }
   function passear() {
     if (passeio) { parar(); return; }
-    fechar(); orbita = null; marcarNav();
-    const roteiro = [...planetas.filter((p) => p.sol), ...planetas.filter((p) => ['PostgreSQL', 'AWS', 'LinkedIn'].includes(p.nome)), globo];
-    passeio = { roteiro, i: -1, falta: 0, p: null }; bPasseio.setAttribute('aria-pressed', 'true'); bPasseio.textContent = 'Parar passeio';
+    deixarCeu(); fechar(); orbita = null; marcarNav();
+    const da = (...nomes) => planetas.filter((p) => nomes.includes(p.nome) || nomes.includes(p.orbita));
+    const roteiro = [globo, ...da('experiencias'), ...da('projetos'), ...da('PostgreSQL', 'AWS'), ...ceu.grandes, ...da('LinkedIn')];
+    passeio = { roteiro, i: -1, falta: 0, dura: 1, p: null, lendo: true }; bPasseio.setAttribute('aria-pressed', 'true'); bPasseio.textContent = 'Parar passeio';
   }
+
+  // Cada parada tem dois tempos: a câmera voa até o item e a janela dele abre sozinha.
+  function recolher() { painel.classList.remove('aberto'); raiz.classList.remove('com-painel'); painel.hidden = true; aberto = null; objetivo = null; }
+  function seguirPasseio() {
+    const s = passeio, q = s.roteiro[s.i];
+    if (!s.lendo) { // chegou: abre a janela e espera conforme o tamanho do texto
+      s.lendo = true; if (q.areas) abrirObjetivo(q, true); else abrir(q, true);
+      s.falta = s.dura = lim(4 + corpo.textContent.length / 55, 8, 15);
+      guia.hidden = false; guia.querySelector('span').textContent = `Passeio · ${s.i + 1} de ${s.roteiro.length}`; return;
+    }
+    s.i = (s.i + 1) % s.roteiro.length; s.lendo = false;
+    const novo = s.roteiro[s.i];
+    if (novo.areas) { // de um objetivo para outro a janela só troca de conteúdo
+      s.p = null; if (objetivo) { s.falta = 0; return; }
+      recolher(); olharCeu(); falar('select nome, areas from objetivos;', linhas(OBJETIVOS.length)); s.falta = 3.2; return;
+    }
+    recolher(); noCeu = false; ceu.tornarFocavel(false); marcarNav(); s.p = novo; s.falta = 2.2; alvo.dx = alvo.dy = 0;
+    alvo.dist = novo.globo ? 7.4 : sorte(3.4, 4.6); alvo.inc = sorte(0.22, 0.6); alvo.yaw += 0.55;
+    falar(novo.globo ? "select * from perfil;" : sqlDe(novo), linhas(1));
+  }
+  // Mexeu na janela, está lendo: ganha mais tempo.
+  ['pointermove', 'pointerdown', 'wheel', 'touchmove'].forEach((n) => painel.addEventListener(n, (e) => {
+    if (!passeio || !passeio.lendo || e.target.closest('.neb-guia')) return;
+    passeio.falta = Math.max(passeio.falta, 8); passeio.dura = Math.max(passeio.dura, passeio.falta);
+  }, { passive: true }));
+  $('[data-pular]').onclick = () => { if (passeio) { passeio.lendo = true; passeio.falta = 0; } };
+  $('[data-parar]').onclick = () => { fechar(); parar(); };
 
   /* ---------- Terminal ---------- */
   const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -295,7 +381,7 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
     const sql = txt.trim().replace(/;$/, ''), min = semAcento(sql).replace(/\s+/g, ' ');
     if (!sql) return;
     const mostra = sql + (sql.startsWith('\\') ? '' : ';');
-    if (min === '\\dt' || min === '\\d') return falar(mostra, `perfil, ${ORBITAS.map((o) => o.id).join(', ')}, galaxia`);
+    if (min === '\\dt' || min === '\\d') return falar(mostra, `perfil, ${ORBITAS.map((o) => o.id).join(', ')}, objetivos, galaxia`);
     if (min === '\\q') { trocarTema(); return; }
     const m = min.match(/^select .+? from ([a-z_]+)(?: where \w+ (=|like|ilike) '([^']*)')?(?: (?:order|group) by .+| limit \d+)?$/);
     if (!m) {
@@ -304,6 +390,11 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
     }
     const [, tab, op, val] = m, o = ORBITAS.find((q) => q.id === tab);
     if (tab === 'perfil') return abrir(globo);
+    if (tab === 'objetivos') {
+      const v = (val || '').replace(/%/g, ''), bons = val === undefined ? ceu.grandes : ceu.grandes.filter((q) => (op === '=' ? semAcento(q.nome) === v : semAcento(q.nome).includes(v)));
+      if (bons.length === 1) abrirObjetivo(bons[0]); else if (bons.length) verCeu();
+      return falar(mostra, linhas(bons.length));
+    }
     if (!o && tab !== 'galaxia') return falar(mostra, `ERROR: relation "${tab}" does not exist. Tente \\dt`);
     if (val === undefined) { if (o) { if (orbita === o) orbita = null; verOrbita(o); } else { fechar(); centralizar(); falar(mostra, linhas(planetas.length)); } return; }
     const v = val.replace(/%/g, ''), achados = (o ? o.itens : planetas).filter((p) => { const n = semAcento(p.nome); return op === '=' ? n === v : n.includes(v); });
@@ -348,23 +439,25 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
     if (!dedos.delete(e.pointerId)) return; raiz.classList.remove('arrastando'); pinca = 0;
     if (e.pointerType !== 'mouse') { mouse.on = false; mouse.x = mouse.y = -999; }
     if (arrasto >= 6 || e.type === 'pointercancel' || dedos.size) return;
-    const p = achar(e.clientX, e.clientY, e.pointerType === 'mouse' ? 22 : 34), agora = performance.now();
+    const agora = performance.now(), estrela = ceu.achar(e.clientX, e.clientY, e.pointerType === 'mouse' ? 24 : 34, noCeu), p = noCeu ? null : achar(e.clientX, e.clientY, e.pointerType === 'mouse' ? 22 : 34);
+    if (estrela && !p && (noCeu || painel.hidden)) { if (noCeu) abrirObjetivo(estrela); else { lancarOnda(...ndc(e), true); verCeu(); } cliqueVazio = false; ultClique = agora; return; }
     if (p) { abrir(p); cliqueVazio = false; ultClique = agora; return; }
     const [nx, ny] = ndc(e), duplo = cliqueVazio && agora - ultClique < 350;
-    lancarOnda(nx, ny, duplo); const havia = fechar() || !!passeio; parar();
-    if (duplo) { centralizar(); alvo.yaw = 0.5 + Math.round((cam.yaw - 0.5) / TAU) * TAU; }
+    lancarOnda(nx, ny, duplo); let havia = fechar() || !!passeio; parar(); if (!havia && noCeu) { voltarCeu(); havia = true; }
+    if (duplo) { centralizar(); alvo.yaw = maisPerto(YAW); }
     cliqueVazio = !havia || duplo; ultClique = agora;
   };
   tela.addEventListener('pointerup', soltar); tela.addEventListener('pointercancel', soltar);
   tela.addEventListener('pointerleave', () => { mouse.on = false; mouse.x = mouse.y = -999; });
   const aproximar = (k) => { parar(); idle = 0; alvo.dist = lim(alvo.dist * k, 1.5, 18); };
   tela.addEventListener('wheel', (e) => { e.preventDefault(); aproximar(Math.exp(lim(e.deltaY * (e.deltaMode ? 30 : 1), -160, 160) * 0.0013)); }, { passive: false });
-  $('[data-fechar]').onclick = fechar; $('[data-lista]').onclick = () => listar('select orbita, nome from galaxia\norder by orbita;'); bPasseio.onclick = passear;
+  $('[data-fechar]').onclick = () => { fechar(); parar(); }; $('[data-lista]').onclick = abrirLista; bPasseio.onclick = passear;
   $('[data-musica]').onclick = alternarMusica;
   $('[data-musica]').setAttribute('aria-pressed', String(!!document.querySelector('.musica.aberta')));
   $('[data-tema-botao]').onclick = () => trocarTema();
   const teclado = (e) => {
-    if (e.key === 'Escape') { if (!fechar()) { if (passeio) { parar(); falar('select * from galaxia;', linhas(planetas.length)); } else centralizar(); } return; }
+    if (lista.aberta) { if (e.key === 'Escape') fecharLista(); return; }
+    if (e.key === 'Escape') { if (fechar()) parar(); else { if (passeio) { parar(); falar('select * from galaxia;', linhas(planetas.length)); } else if (noCeu) voltarCeu(); else centralizar(); } return; }
     if (e.target.matches('input') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'a' || e.key === 'A') passear();
     if (e.key === '/') { e.preventDefault(); entrada.focus(); }
@@ -401,6 +494,7 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
 
   function desenhar(agora) {
     if (!rodando) return; quadro = requestAnimationFrame(desenhar);
+    if (lista.aberta && lista.tela.classList.contains('visivel') && introAlvo) { ultimo = agora; return; }
     const real = agora - ultimo, dt = lim(real / 1000, 0, 0.05); ultimo = agora; t += dt; idle += dt;
     // Se o computador não acompanhar, reduz grãos e resolução uma vez.
     if (intro === 1 && real < 400 && ++quadros > 30) { lento += real; if (quadros === 120) { if (lento / 90 > 27 && fracao === 1) { fracao = 0.5; medir(); } quadros = 0; lento = 0; } }
@@ -412,18 +506,16 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
     }
 
     const quer = foco || perto || (passeio && passeio.p) || aberto;
-    ritmo += ((calmo ? 0 : aberto ? 0.04 : quer || dedos.size ? 0.12 : 1) - ritmo) * Math.min(1, dt * 4);
+    ritmo += ((calmo ? 0 : aberto || objetivo ? 0.04 : quer || dedos.size ? 0.12 : 1) - ritmo) * Math.min(1, dt * 4);
     giroT += dt * ritmo;
-    if (!calmo && !aberto && !dedos.size) alvo.yaw += dt * (passeio ? 0.05 : 0.018) * (quer ? 0.3 : 1);
+    // Sozinha, a câmera vai e volta devagar em vez de dar a volta: assim a constelação não some de quem só olha.
+    if (!calmo && !aberto && !noCeu && !dedos.size) alvo.yaw += dt * (passeio ? 0.05 : 0.018 * Math.min(1, asp / 1.8) * Math.cos(t * 0.07)) * (quer ? 0.3 : 1);
 
     planetas.forEach((p) => { const a = p.ang + giroT * p.vel; p.pos = [Math.cos(a) * p.raio, p.alt + (calmo ? 0 : Math.sin(t * 0.8 + p.ang * 3) * 0.025), Math.sin(a) * p.raio]; });
     if (passeio) {
       passeio.falta -= dt;
-      if (passeio.falta <= 0) {
-        passeio.i = (passeio.i + 1) % passeio.roteiro.length; passeio.p = passeio.roteiro[passeio.i]; passeio.falta = 6;
-        alvo.dist = passeio.p.globo ? 7.4 : sorte(3.4, 4.6); alvo.inc = sorte(0.22, 0.6); alvo.yaw += 0.55;
-        falar(passeio.p.globo ? 'select * from galaxia;' : sqlDe(passeio.p), linhas(passeio.p.globo ? planetas.length : 1));
-      }
+      if (passeio.falta <= 0) seguirPasseio();
+      if (!guia.hidden) guia.firstElementChild.style.transform = `scaleX(${lim(1 - passeio.falta / passeio.dura, 0, 1).toFixed(3)})`;
     }
     const seguir = aberto || (passeio && passeio.p);
     if (seguir) [alvo.x, alvo.y, alvo.z] = seguir.pos;
@@ -436,8 +528,9 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
 
     [globo, ...planetas].forEach((p) => { p.tela = projetar(p.pos); p.px = (p.tela[0] + 1) * W / 2; p.py = (1 - p.tela[1]) * H / 2; });
     const escala = H / (2 * TAN); globo.raioTela = 0.42 * escala / Math.max(0.3, globo.tela[2]);
-    perto = dedos.size || introAlvo === 0 ? null : achar(mouse.x, mouse.y, 24);
-    tela.style.cursor = dedos.size ? 'grabbing' : perto ? 'pointer' : 'grab';
+    perto = dedos.size || introAlvo === 0 || noCeu ? null : achar(mouse.x, mouse.y, 24);
+    estrelaPerto = dedos.size || introAlvo === 0 || perto || (!noCeu && !painel.hidden) ? null : ceu.achar(mouse.x, mouse.y, 26, noCeu);
+    tela.style.cursor = dedos.size ? 'grabbing' : perto || estrelaPerto ? 'pointer' : 'grab';
     if (quer !== ativo) {
       ativo = quer; cresce = calmo ? 1 : 0;
       ativoRaios = ativo ? Array.from({ length: ativo.sol ? 95 : 22 }, () => graos.raios[(Math.random() * graos.raios.length) | 0]) : [];
@@ -455,7 +548,7 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
       centro: globo.tela[2] > 0 ? [lim(globo.tela[0], -1.2, 1.2), lim(globo.tela[1], -1, 1)] : [0, 0], mouse: m2, giro, olho, ondas, nova: [nova.x, nova.y, nova.l], alfa });
     motor.poeira({ vp, t, spin: giroT, asp, px: escala * dpr * Math.max(1, base / 7.6), intro, forca: mouse.forca, dpr, mouse: m2, ondas, fracao });
 
-    const surge = lim(intro * 2.6 - 1.6, 0, 1);
+    const chega = lim(intro * 2.6 - 1.6, 0, 1), surge = chega * (1 - 0.72 * ceu.abertura);
     if (surge > 0) {
       // Órbitas, globo e ligações em repouso
       dLinha = dFixas; nLinha = 0;
@@ -484,6 +577,16 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
       motor.pontos(dPontos, n, vp, true);
     }
 
+    // Constelação: ocupa o céu livre entre os botões, o painel e o horizonte
+    if (chega > 0) {
+      const pn = !painel.hidden, dir = largo() && pn ? W - painel.offsetWidth - 24 : W;
+      const player = document.querySelector('.musica.aberta'), topoCel = player && !largo() ? player.getBoundingClientRect().bottom + 6 : 64;
+      const area = largo() ? [24, 62, dir - 24, H * (pn ? 0.84 : 0.76)] : [10, topoCel, W - 10, pn ? H * 0.4 - 6 : H - $('.neb-base').offsetHeight - 26];
+      // Aberta, ela continua presa ao céu: arrastar ou mexer o mouse desloca as estrelas junto com a nebulosa.
+      const giroCeu = lim(cam.yaw - maisPerto(yawCeu) + mouse.sx * 0.07, -1.2, 1.2), altCeu = lim(cam.inc - mouse.sy * 0.045 - INC_CEU, -1.2, 1.2);
+      ceu.desenhar({ motor, id4, projetar, W, H, dpr, t, dt, noCeu, area, desvio: [Math.tan(giroCeu) * escala, -Math.tan(altCeu) * escala], emPe: !largo() && !pn, perto: estrelaPerto, escolhida: objetivo, surge: chega * (pn && !noCeu && !largo() ? 0.35 : 1) });
+    }
+
     // Faíscas e estrelas cadentes
     proxCometa -= dt;
     if (proxCometa < 0 && !calmo) { proxCometa = sorte(1.8, 5); const s = Math.random() < 0.5 ? 1 : -1; cometas.push({ x: -s * sorte(0.2, 1.1), y: sorte(0.35, 1.05), vx: s * sorte(0.7, 1.25), vy: -sorte(0.25, 0.6), v: 1.3 }); }
@@ -496,13 +599,15 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
       if (nf < 1590) dFaiscas.set([f.x, f.y, 0, f.tam * dpr, ...f.cor, f.vida / f.v0 * alfa], nf++ * 8);
     }
     motor.pontos(dFaiscas, nf, id4, false);
-    etiquetas(surge, km);
+    etiquetas(chega, km);
   }
 
   const larg = new Map();
   function etiquetas(surge, km) {
     const caixas = painel.hidden ? [$('.neb-terminal'), $('.neb-nav'), $('.neb-topo')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }) : [];
     const livre = largo() && !painel.hidden ? W - painel.offsetWidth - 20 : W, baixo = !largo() && !painel.hidden ? H * 0.4 : H;
+    const v0 = 1 - lim(ceu.abertura * 1.6, 0, 1); // os nomes da galáxia saem quando o céu abre
+    if (ceu.abertura > 0.02) ceu.nomear(caixas, surge, km, [6, largo() ? 56 : 62, livre - 6, !largo() && !painel.hidden ? H * 0.4 : H - 60]); else if (ceu.caixaBase) { const b = ceu.caixaBase; caixas.push([b[0], b[1], b[2] - b[0], b[3] - b[1]]); ceu.nomear([], 0, 1, [0, 0, 0, 0]); }
     const nota = (p) => p === ativo ? 5 : p === globo ? 4 : ativo && !ativo.globo && ativo.ligados.has(p) ? 3 : orbita && orbita.id === p.orbita ? 2.5 : p.sol ? 2 : 1 - Math.hypot(p.px - mouse.x, p.py - mouse.y) / 150;
     [globo, ...planetas].map((p) => [nota(p), p]).sort((a, b) => b[0] - a[0]).forEach(([v, p]) => {
       const e = p.etq, eu = p === ativo && !p.globo && p !== aberto; if (e.classList.contains('cheia') !== eu) { e.classList.toggle('cheia', eu); larg.delete(p); }
@@ -516,7 +621,7 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
       }
       if (ok) caixas.push([x, y, w, h]);
       p.caixa = ok ? [x, y, w, h] : null;
-      p.vis += ((ok ? 1 : 0) - p.vis) * Math.min(1, km * 2.4); const o = p.vis * surge;
+      p.vis += ((ok ? 1 : 0) - p.vis) * Math.min(1, km * 2.4); const o = p.vis * surge * v0;
       e.style.opacity = o < 0.02 ? 0 : o.toFixed(2); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     });
     ORBITAS.forEach((o, i) => {
@@ -524,14 +629,14 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
       const px = (x + 1) * W / 2, py = (1 - y) * H / 2;
       const ok = w > 0.2 && px > 4 && px < livre - 60 && py < baixo && !caixas.some((c) => px < c[0] + c[2] + 6 && px + 90 > c[0] && py - 8 < c[1] + c[3] && py + 12 > c[1]);
       o.v = (o.v || 0) + ((ok ? (o === orbita ? 1 : 0.75) : 0) - (o.v || 0)) * km;
-      o.etq.style.opacity = (o.v * surge).toFixed(2); o.etq.style.transform = `translate(${px.toFixed(1)}px,${(py - 8).toFixed(1)}px)`;
+      o.etq.style.opacity = (o.v * surge * v0).toFixed(2); o.etq.style.transform = `translate(${px.toFixed(1)}px,${(py - 8).toFixed(1)}px)`;
     });
   }
 
   /* ---------- Entrar e sair ---------- */
-  const aoMedir = () => { medir(); larg.clear(); if (!aberto && !orbita) alvo.dist = base; };
+  const aoMedir = () => { medir(); larg.clear(); ceu.refazer(); if (noCeu) { const dx = alvo.dx; olharCeu(); alvo.dx = largo() ? dx : 0; } else if (!aberto && !orbita) alvo.dist = base; };
   tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); rodando = false; cancelAnimationFrame(quadro); trocarTema(true); });
-  document.fonts?.ready.then(() => larg.clear());
+  document.fonts?.ready.then(() => { larg.clear(); ceu.refazer(); });
 
   return {
     entrar(comPagina) {
@@ -544,7 +649,7 @@ export function criarNebulosa({ trocarTema, alternarMusica }) {
       raiz.classList.add('viva'); setTimeout(() => falar('select * from galaxia;', linhas(planetas.length)), calmo ? 0 : 1600);
     },
     sair() {
-      parar(); fechar(); raiz.classList.remove('viva');
+      fecharLista(); deixarCeu(); parar(); fechar(); raiz.classList.remove('viva');
       return new Promise((ok) => {
         const fim = () => { rodando = false; cancelAnimationFrame(quadro); raiz.hidden = true; removeEventListener('resize', aoMedir); removeEventListener('keydown', teclado); introFim = null; clearTimeout(rede); ok(); };
         const rede = setTimeout(fim, calmo ? 0 : 2200); // garante a saída mesmo com a aba parada

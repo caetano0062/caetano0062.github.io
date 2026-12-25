@@ -41,7 +41,7 @@ const CARGOS = [
     liga: ['SQL', 'PostgreSQL', 'TypeScript', 'Winthor', 'Sankhya', 'Descomplicando WMS, Masterclass'] },
   { nome: 'Jornada Tech AWS', titulo: 'Trainee em IA generativa', info: 'Jornada Tech AWS, Santander Open Academy, mai a jul 2026', sol: true,
     liga: ['AWS', 'Amazon Bedrock', 'EC2', 'AWS Cloud Practitioner Essentials'] },
-  { nome: 'Fortbras Autopeças', titulo: 'Analista de TI', info: 'Fortbras Autopeças, abr 2024 a nov 2025', liga: ['Winthor'] },
+  { nome: 'Fortbras', titulo: 'Analista de TI', info: 'Fortbras, abr 2024 a nov 2025', liga: ['Winthor'] },
   { nome: 'Metacom', titulo: 'Cadista', info: 'Metacom Telecomunicações, ago 2021 a ago 2023', liga: [] },
 ];
 
