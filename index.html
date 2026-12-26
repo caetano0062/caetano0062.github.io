@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-tema="classico">
+<html lang="pt-BR" data-cores="nebulosa">
 <head>
 <meta charset="utf-8">
+<script>
+// O site abre na galáxia. Com #projetos, #contato etc. no endereço, abre direto na página de leitura.
+if (!/^#(curriculo|perfil|experiencias|problemas|projetos|stack|cursos|objetivos|contato)$/.test(location.hash)) document.documentElement.classList.add('explorando', 'abrindo');
+try { document.documentElement.dataset.cores = localStorage.getItem('cores') || 'nebulosa'; } catch { document.documentElement.dataset.cores = 'nebulosa'; }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felipe Caetano Bastos</title>
+<title>Felipe Caetano · Analista de Sistemas e Dados WMS</title>
 <meta name="description" content="Analista de Sistemas e Dados WMS. Integrações entre ERP e WMS, PostgreSQL, backend e AWS.">
+<meta name="theme-color" content="#06050c">
 <!-- Prévia do link no WhatsApp, LinkedIn e outros. Ao trocar a imagem, use um nome novo: eles guardam a antiga. -->
 <link rel="canonical" href="https://caetano0062.github.io/">
 <meta property="og:type" content="website">
@@ -12,69 +18,80 @@
 <meta property="og:url" content="https://caetano0062.github.io/">
 <meta property="og:title" content="Felipe Caetano Bastos">
 <meta property="og:description" content="Analista de Sistemas e Dados WMS. Integrações entre ERP e WMS, PostgreSQL, backend e AWS.">
-<meta property="og:image" content="https://caetano0062.github.io/previa.jpg">
+<meta property="og:image" content="https://caetano0062.github.io/previa-2.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Galáxia com o nome Felipe Caetano no centro. Engenheiro de Software, Dados e AWS.">
+<meta property="og:image:alt" content="O nome Felipe Caetano ao lado de uma galáxia. Engenheiro de Software, Dados e AWS.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="foto.jpg">
-<script>
-// "#nebulosa" no endereço (botão do perfil do GitHub) abre sempre na nebulosa, mesmo que a aba lembre do clássico.
-try { if (location.hash === '#nebulosa') { sessionStorage.removeItem('tema'); history.replaceState(null, '', location.pathname); } document.documentElement.dataset.tema = sessionStorage.getItem('tema') || 'nebulosa'; } catch { document.documentElement.dataset.tema = 'nebulosa'; }
-</script>
-<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="nebulosa.css">
-<link rel="stylesheet" href="lista.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Felipe Caetano Bastos","url":"https://caetano0062.github.io/","image":"https://caetano0062.github.io/foto.jpg","jobTitle":"Analista de Sistemas e Dados WMS","worksFor":{"@type":"Organization","name":"Kaizen Solutions"},"address":{"@type":"PostalAddress","addressLocality":"Goiânia","addressRegion":"GO","addressCountry":"BR"},"knowsAbout":["PostgreSQL","SQL","WMS","Integrações ERP e WMS","Node.js","TypeScript","AWS"],"sameAs":["https://www.linkedin.com/in/felipecaetanobastos/","https://github.com/caetano0062","https://www.instagram.com/caetano_basto"]}
+</script>
 </head>
 <body>
+<!-- Todo o conteúdo do site mora neste arquivo. A galáxia lê daqui:
+     cada <section data-sql> é um anel, cada <article data-nome> é uma estrela,
+     data-liga="A;B" são as ligações e data-corpo é o texto que aparece na janela dela. -->
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <div class="pagina">
-<h1 class="so-leitor">Felipe Caetano Bastos</h1>
-<div class="botoes">
-<button type="button" data-musica aria-pressed="false">Música</button>
-<button type="button" id="trocar-tema"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m0 1.500v13a6.500 6.500 0 0 1 0-13"/></svg><span id="rotulo-tema">Trocar tema</span></button>
+<header class="barra">
+<button type="button" class="ir-galaxia" data-explorar hidden>← Voltar à galáxia</button>
+<nav aria-label="Seções"><a href="#experiencias">Experiência</a><a href="#problemas">Problemas</a><a href="#projetos">Projetos</a><a href="#stack">Conhecimentos</a><a href="#cursos">Cursos</a><a href="#contato">Contato</a></nav>
+</header>
+<main id="conteudo" tabindex="-1">
+<section class="abertura" id="curriculo" aria-label="Apresentação">
+<img class="retrato" src="foto.jpg" width="168" height="168" alt="Foto de Felipe Caetano Bastos">
+<div>
+<h1>Felipe Caetano</h1>
+<p class="papel">Analista de Sistemas e Dados WMS</p>
+<p class="lide">Trabalho na Kaizen Solutions, entre o cliente, o armazém e a equipe que desenvolve o sistema. Quando um pedido trava ou um estoque não bate, eu descubro o motivo e resolvo ou levo a solução pronta para quem programa.</p>
+<p class="acoes"><button type="button" class="forte" data-imprimir>Salvar em PDF</button><a href="https://www.linkedin.com/in/felipecaetanobastos/" target="_blank" rel="noopener">Falar comigo no LinkedIn</a></p>
 </div>
-<main>
-<div class="conteudo">
-<p><picture><source media="(max-width: 600px)" srcset="temas/classico/abertura-cel-v2.svg" width="100%"><img src="temas/classico/abertura-v2.svg" width="100%" align="top" alt="Felipe Caetano, @caetano0062. Engenheiro de Software · Dados · AWS · Analista de Sistemas e Dados WMS · Backend &amp; Cloud. Player: músicas da minha playlist."></picture></p>
+</section>
 
-<h3><picture><source media="(max-width: 600px)" srcset="temas/classico/secao-ficha-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/secao-ficha-med.svg" width="100%"><img src="temas/classico/secao-ficha.svg" width="100%" align="top" alt="Ficha técnica"></picture></h3>
+<section class="cap" id="perfil" aria-labelledby="t-perfil">
+<h2 id="t-perfil">Em resumo</h2>
+<dl class="ficha"><dt data-campo="nome" hidden>Nome</dt><dd hidden>Felipe Caetano</dd><dt data-campo="atuacao">Cargo atual</dt><dd>Analista de Sistemas e Dados WMS</dd><dt data-campo="empresa">Empresa</dt><dd>Kaizen Solutions</dd><dt data-campo="cidade">Cidade</dt><dd>Goiânia, GO</dd><dt data-campo="formacao">Formação</dt><dd>Engenharia de Software, UNIFAN</dd><dt data-campo="conclusao">Conclusão</dt><dd>2027 (prevista)</dd><dt data-campo="destaque">Destaque</dt><dd>Top 50 na trilha de Inteligência Artificial Generativa (Jornada Tech AWS)</dd></dl>
+<p class="glossario"><b>WMS</b> é o sistema que controla o armazém: o que chega, onde fica guardado e o que sai. <b>ERP</b> é o sistema de gestão da empresa: pedidos, notas e financeiro. Meu trabalho é fazer os dois conversarem sem erro.</p>
+<p class="bio" hidden>Analista de Sistemas WMS | SQL, regras de negócio e integrações ERP/WMS | Interesses: AI Engineer, Business Analyst e Engenharia de Software</p>
+</section>
 
-<p><picture><source media="(max-width: 600px)" srcset="temas/classico/ficha-cel-v2.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/ficha-med-v2.svg" width="100%"><img src="temas/classico/ficha-v2.svg" width="100%" align="top" alt="Ficha técnica. nome: Felipe Caetano. atuacao: Analista de Sistemas e Dados WMS. empresa: Kaizen Solutions. cidade: Goiânia, GO. formacao: Engenharia de Software, UNIFAN. conclusao: 2027 (prevista). destaque: Top 50 na trilha de Inteligência Artificial Generativa (Jornada Tech AWS)."></picture></p>
-
-<h3><picture><source media="(max-width: 600px)" srcset="temas/classico/secao-experiencia-cel-v2.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/secao-experiencia-med-v2.svg" width="100%"><img src="temas/classico/secao-experiencia-v2.svg" width="100%" align="top" alt="Experiência e certificados"></picture></h3>
-
-<details>
-<summary><picture><source media="(max-width: 600px)" srcset="temas/classico/cargo-kaizen-cel-v2.svg" width="94.6%"><source media="(max-width: 820px)" srcset="temas/classico/cargo-kaizen-med-v2.svg" width="96%"><img src="temas/classico/cargo-kaizen-v2.svg" width="98%" align="middle" alt="Analista de Sistemas e Dados WMS, Kaizen Solutions, nov 2025 até hoje"></picture></summary>
-<br>
-<p><picture><source media="(max-width: 600px)" srcset="temas/classico/abre-kaizen-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/abre-kaizen-med.svg" width="100%"><img src="temas/classico/abre-kaizen.svg" width="100%" align="top" alt="select * from experiencias where atuacao = 'Analista de Sistemas e Dados WMS'; → (1 row) Kaizen Solutions · nov 2025 até hoje"></picture></p>
+<section class="cap" id="experiencias" aria-labelledby="t-experiencias" data-linhas="4" data-sql="select atuacao, empresa, periodo
+from experiencias order by inicio desc;">
+<h2 id="t-experiencias">Experiência</h2>
+<div class="cap-corpo">
+<article class="cargo" data-nome="Kaizen Solutions" data-info="Kaizen Solutions, nov 2025 até hoje" data-liga="SQL;PostgreSQL;TypeScript;Winthor;Sankhya;Descomplicando WMS, Masterclass" data-sol>
+<h3>Analista de Sistemas e Dados WMS</h3>
+<p class="meta"><span>Kaizen Solutions</span> <time datetime="2025-11">nov 2025 até hoje</time></p>
+<div data-corpo>
 <p>Sou o elo entre o cliente, a operação do armazém e o desenvolvimento. Trabalho com <b>integrações entre ERP e WMS</b>, banco de dados e regras de negócio. Quando algo para, investigo no banco e no código, resolvo o que está ao meu alcance e, quando o sistema precisa mudar, escrevo o ticket com cenário, evidências e causa provável.</p>
-<p><b>O que eu faço</b></p>
-<ul>
+<details class="aba" open><summary>O que eu faço</summary><div><ul>
 <li><b>Investigação de erros:</b> pedidos, cargas, estoque, conferência e inventário</li>
 <li><b>Relatórios em SQL:</b> crio e altero consultas conforme a necessidade de cada cliente</li>
 <li><b>Regras e parâmetros:</b> explico o processo, confiro a configuração e oriento o fluxo correto</li>
 <li><b>Atualização de versão:</b> testo em contingência e depois passo para produção</li>
 <li><b>Melhorias:</b> transformo dificuldades repetidas dos clientes em propostas para o produto</li>
-</ul>
-<p><b>Integrações entre ERP e WMS</b></p>
-<ul>
+</ul></div></details>
+<details class="aba"><summary>Integrações entre ERP e WMS</summary><div><ul>
 <li><b>Do ERP para o WMS:</b> acompanho a chegada de produtos, pedidos, cargas, notas e preços</li>
 <li><b>Do WMS para o ERP:</b> verifico o retorno da separação e da conferência, que libera o faturamento, e o envio do inventário</li>
 <li><b>Ajustes:</b> altero as consultas SQL da integração para trazer só o que o cliente precisa</li>
 <li><b>Diagnóstico:</b> comparo os dados dos dois sistemas e leio o código da integração para achar onde a informação se perdeu</li>
-</ul>
-<p><b>Com o que trabalho</b></p>
-<ul>
+</ul></div></details>
+<details class="aba"><summary>Com o que trabalho</summary><div><ul>
 <li><b>Banco de dados:</b> PostgreSQL</li>
 <li><b>Código:</b> leitura de Java, no servidor e nas integrações, e de TypeScript, na interface</li>
 <li><b>ERPs:</b> integrações com Winthor e Sankhya</li>
 <li><b>Processos do armazém:</b> recebimento, conferência, endereçamento, crossdocking, reposição, separação, expedição, inventário e auditoria</li>
 <li><b>Atendimento:</b> Zoho Desk e chat</li>
 <li><b>IA:</b> apoio na leitura do código e na análise dos casos</li>
-</ul>
-<p><b>Como faço uma análise</b></p>
-<ol>
+</ul></div></details>
+<details class="aba"><summary>Como faço uma análise</summary><div><ol>
 <li>Entendo o relato e separo um exemplo real: pedido, carga ou produto</li>
 <li>Confiro a versão e os parâmetros do cliente</li>
 <li>Consulto o banco e comparo com o que está no ERP</li>
@@ -82,142 +99,204 @@ try { if (location.hash === '#nebulosa') { sessionStorage.removeItem('tema'); hi
 <li>Reproduzo o cenário para confirmar a causa</li>
 <li>Resolvo ou abro o ticket com o passo a passo, o esperado, o obtido, as evidências e uma sugestão de correção</li>
 <li>Acompanho até a entrega e peço a validação do cliente</li>
-</ol>
-<p><b>Problemas que investiguei</b></p>
-<table>
-<tr><th align="left" width="50%">Problema</th><th align="left" width="50%">O que eu fiz</th></tr>
-<tr><td valign="top">Pedidos constavam como enviados ao ERP sem o ERP ter concluído, e isso bloqueava o faturamento.</td><td valign="top">Rastreei a causa provável no código: o pedido era marcado como enviado antes da confirmação do ERP. Sugeri marcar só depois e reprocessar os que ficaram presos.</td></tr>
-<tr><td valign="top">Peso e volume absurdos vindos do ERP estouravam um campo do banco e paravam a tela de expedição.</td><td valign="top">Encontrei o estouro, propus limites para os valores e ativei um trigger no PostgreSQL até a correção definitiva, que já foi desenvolvida.</td></tr>
-<tr><td valign="top">Um pedido alterado no ERP depois de integrado não gerava mapa de separação.</td><td valign="top">Comparei o pedido nos dois sistemas e vi que os itens eram atualizados, mas o total do cabeçalho não.</td></tr>
-<tr><td valign="top">O endereçamento de crossdocking falhava quando a identificação de um palete era reaproveitada.</td><td valign="top">Reproduzi o erro do início ao fim, apontei a causa e gravei um vídeo como evidência. Já foi corrigido.</td></tr>
-<tr><td valign="top">Conferências antigas eram finalizadas, mas o percentual não atualizava no painel.</td><td valign="top">Descobri que a busca usava a data de geração e propus usar a data de finalização. Já foi corrigido.</td></tr>
-<tr><td valign="top">Uma carga inteira ficava sem mapa de separação por causa de estoque vencido, sem nenhum aviso.</td><td valign="top">Propus um parâmetro opcional e uma mensagem de erro clara, com o endereço e a validade.</td></tr>
-<tr><td valign="top">O preço de um produto não atualizava quando o valor já tinha existido antes.</td><td valign="top">Identifiquei a regra que só considerava o registro mais recente e levei o caso ao desenvolvimento.</td></tr>
-<tr><td valign="top">Ao cancelar um armazenamento, o estoque sumia do endereço no sistema, mas a mercadoria continuava lá.</td><td valign="top">Propus gerar uma ordem de movimentação de retorno.</td></tr>
-</table>
-<p><b>O que resolvi direto</b></p>
-<ul>
+</ol></div></details>
+<details class="aba"><summary>O que resolvi direto</summary><div><ul>
 <li>Relatórios sob medida: recebimento, entrada e armazenamento, produtividade, controle de lote, validade, cortes, reposição e ocupação de paletes</li>
 <li>Filtro por filial em todos os relatórios de um cliente</li>
 <li>Integração trazendo só produtos de revenda, sem itens de consumo que atrapalhavam o inventário</li>
 <li>Itens que entravam na nota errada quando duas notas tinham o mesmo número</li>
 <li>Chegada de pedidos que parava de tempos em tempos, estabilizada com reinício automático</li>
-</ul>
-<p><b>Melhorias que propus</b></p>
-<ul>
+</ul></div></details>
+<details class="aba"><summary>Melhorias que propus</summary><div><ul>
 <li>Aviso de erro com link direto para a tela de correção</li>
 <li>Mensagem que diz ao cliente como resolver um pedido que está em outra carga, sem precisar do suporte</li>
 <li>Exportação para Excel e ordenação de colunas no gerador de relatórios</li>
 <li>Seleção de várias etiquetas de uma vez para reimprimir</li>
 <li>Tela para o cliente limpar a fila de impressão com erro</li>
 <li>Registro de quem desligou um serviço automático</li>
-</ul>
-</details>
-
-<details>
-<summary><picture><source media="(max-width: 600px)" srcset="temas/classico/cargo-aws-cel-v2.svg" width="94.6%"><source media="(max-width: 820px)" srcset="temas/classico/cargo-aws-med-v2.svg" width="96%"><img src="temas/classico/cargo-aws-v2.svg" width="98%" align="middle" alt="Trainee em IA generativa, Jornada Tech AWS, Santander Open Academy, mai a jul 2026"></picture></summary>
-<br>
-<p><picture><source media="(max-width: 600px)" srcset="temas/classico/abre-aws-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/abre-aws-med.svg" width="100%"><img src="temas/classico/abre-aws.svg" width="100%" align="top" alt="select * from experiencias where atuacao = 'Trainee em IA generativa'; → (1 row) Jornada Tech AWS · mai a jul 2026"></picture></p>
+</ul></div></details>
+</div>
+</article>
+<article class="cargo" data-nome="Jornada Tech AWS" data-info="Jornada Tech AWS, Santander Open Academy, mai a jul 2026" data-liga="AWS;Amazon Bedrock;EC2;AWS Cloud Practitioner Essentials" data-sol>
+<h3>Trainee em IA generativa</h3>
+<p class="meta"><span>Jornada Tech AWS, Santander Open Academy</span> <time datetime="2026-05">mai a jul 2026</time></p>
+<div data-corpo>
 <p>O <b>Santander Jornada Tech AWS</b> é um programa gratuito de formação em tecnologia do Santander com a Amazon Web Services. Ofereceu 50.000 bolsas para todo o Brasil, com duas trilhas on-line: IA generativa e computação em nuvem. Eu fiz a de <b>IA generativa</b>.</p>
-<p><b>Como funcionou</b></p>
-<ul>
+<details class="aba" open><summary>Meu resultado</summary><div><ul>
+<li><b>Entre os 50 melhores participantes</b> do programa</li>
+</ul></div></details>
+<details class="aba"><summary>Como funcionou</summary><div><ul>
 <li><b>Seleção:</b> inscrição com teste de conhecimentos</li>
 <li><b>Curso:</b> cerca de dois meses de aulas on-line, com avaliação no final</li>
 <li><b>Certificação:</b> os 50 participantes com melhor desempenho ganharam a prova oficial da AWS</li>
-</ul>
-<p><b>Meu resultado</b></p>
-<ul>
-<li><b>Entre os 50 melhores participantes</b> do programa</li>
-</ul>
-<p><b>Tópicos de IA generativa</b></p>
-<ul>
+</ul></div></details>
+<details class="aba"><summary>Tópicos de IA generativa</summary><div><ul>
 <li>O que é IA generativa e como ela surgiu</li>
 <li>Como as máquinas são treinadas para aprender</li>
 <li>Serviços e ferramentas de IA da AWS e seus benefícios</li>
 <li>Bootcamp com as soluções de IA generativa da AWS</li>
 <li>Preparação para a certificação AWS Certified AI Practitioner (AIF-C01)</li>
-</ul>
-<p><b>Tópicos de nuvem</b></p>
-<p>Também concluí o curso AWS Cloud Practitioner Essentials, sobre os fundamentos da nuvem:</p>
+</ul></div></details>
+<details class="aba"><summary>Tópicos de nuvem</summary><div><p>Também concluí o curso AWS Cloud Practitioner Essentials, sobre os fundamentos da nuvem:</p>
 <ul>
 <li>Computação com Amazon EC2 e armazenamento com Amazon S3</li>
 <li>Identidade e acesso com IAM</li>
 <li>Monitoramento com CloudWatch e balanceamento de carga</li>
 <li>Arquitetura, migração de dados e nuvem híbrida</li>
-</ul>
-<p><b>O que coloquei em prática</b></p>
-<ul>
+</ul></div></details>
+<details class="aba" open><summary>O que coloquei em prática</summary><div><ul>
 <li>Aplicações web próprias em EC2, comparando modelos do Amazon Bedrock por tempo e qualidade de resposta</li>
 <li>Estudo de arquiteturas com Lambda, SQS, EventBridge, CloudWatch, X-Ray, Auto Scaling, IAM e VPC</li>
 </ul>
-<p><a href="https://app.santanderopenacademy.com/pt-BR/program/santander-jornada-tech-aws">Conhecer o programa</a></p>
-</details>
-
-<details>
-<summary><picture><source media="(max-width: 600px)" srcset="temas/classico/cargo-fortbras-cel-v3.svg" width="94.6%"><source media="(max-width: 820px)" srcset="temas/classico/cargo-fortbras-med-v3.svg" width="96%"><img src="temas/classico/cargo-fortbras-v3.svg" width="98%" align="middle" alt="Analista de TI, Fortbras, abr 2024 a nov 2025"></picture></summary>
-<br>
-<p><picture><source media="(max-width: 600px)" srcset="temas/classico/abre-fortbras-cel-v2.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/abre-fortbras-med-v2.svg" width="100%"><img src="temas/classico/abre-fortbras-v2.svg" width="100%" align="top" alt="select * from experiencias where atuacao = 'Analista de TI'; → (1 row) Fortbras · abr 2024 a nov 2025"></picture></p>
+</div></details>
+<p><a href="https://app.santanderopenacademy.com/pt-BR/program/santander-jornada-tech-aws" target="_blank" rel="noopener">Conhecer o programa</a></p>
+</div>
+</article>
+<article class="cargo" data-nome="Fortbras" data-info="Fortbras, abr 2024 a nov 2025" data-liga="Winthor">
+<h3>Analista de TI</h3>
+<p class="meta"><span>Fortbras</span> <time datetime="2024-04">abr 2024 a nov 2025</time></p>
+<div data-corpo>
 <ul>
 <li>Infraestrutura de TI e análise de programas nos ERPs Protheus, Winthor e Phoenix</li>
 <li>Controle de usuários e permissões nos ERPs</li>
 </ul>
-</details>
-
-<details>
-<summary><picture><source media="(max-width: 600px)" srcset="temas/classico/cargo-metacom-cel-v2.svg" width="94.6%"><source media="(max-width: 820px)" srcset="temas/classico/cargo-metacom-med-v2.svg" width="96%"><img src="temas/classico/cargo-metacom-v2.svg" width="98%" align="middle" alt="Cadista, Metacom Telecomunicações, ago 2021 a ago 2023"></picture></summary>
-<br>
-<p><picture><source media="(max-width: 600px)" srcset="temas/classico/abre-metacom-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/abre-metacom-med.svg" width="100%"><img src="temas/classico/abre-metacom.svg" width="100%" align="top" alt="select * from experiencias where atuacao = 'Cadista'; → (1 row) Metacom Telecomunicações · ago 2021 a ago 2023"></picture></p>
+</div>
+</article>
+<article class="cargo" data-nome="Metacom" data-info="Metacom Telecomunicações, ago 2021 a ago 2023" data-liga="">
+<h3>Cadista</h3>
+<p class="meta"><span>Metacom Telecomunicações</span> <time datetime="2021-08">ago 2021 a ago 2023</time></p>
+<div data-corpo>
 <ul>
 <li>Elaborei e executei projetos de telefonia no AutoCAD</li>
 <li>Mapeei os locais de atuação da equipe de frota para a instalação de redes telefônicas</li>
 <li>Fiz o cadastro das obras</li>
 </ul>
-</details>
-
-<details>
-<summary><picture><source media="(max-width: 600px)" srcset="temas/classico/cargo-cursos-cel-v2.svg" width="94.6%"><source media="(max-width: 820px)" srcset="temas/classico/cargo-cursos-med-v2.svg" width="96%"><img src="temas/classico/cargo-cursos-v2.svg" width="98%" align="middle" alt="Cursos e certificados"></picture></summary>
-<br>
-<p><picture><source media="(max-width: 600px)" srcset="temas/classico/abre-cursos-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/abre-cursos-med.svg" width="100%"><img src="temas/classico/abre-cursos.svg" width="100%" align="top" alt="select * from cursos; → (14 rows)"></picture></p>
-<table>
-<tr><th align="left">Curso</th><th align="left">Emitido por</th><th align="left">Credencial</th></tr>
-<tr><td>AWS Cloud Practitioner Essentials</td><td>TIDWIT, jun 2026</td><td><a href="https://awstreinabrasil.ontidwit.com/badge?id=b916be10-5707-4331-b33d-40316e97fe3d">Ver credencial</a></td></tr>
-<tr><td>AWS GenAI Fundamentals</td><td>TIDWIT, abr 2026</td><td><a href="https://awstreinabrasil.ontidwit.com/badge?id=2675477b-78ee-4938-a9d7-c9783ad5a1ad">Ver credencial</a></td></tr>
-<tr><td>AWS AI Fundamentals</td><td>TIDWIT, jun 2026</td><td><a href="https://awstreinabrasil.ontidwit.com/badge?id=efd66f38-5bc6-4b49-96fc-ebe497405cec">Ver credencial</a></td></tr>
-<tr><td>AWS Cloud Fundamentals</td><td>TIDWIT, abr 2026</td><td><a href="https://awstreinabrasil.ontidwit.com/badge?id=f73b00d6-9e22-4cd0-b231-82b9512ae805">Ver credencial</a></td></tr>
-<tr><td>IA sem Limites</td><td>TIDWIT, jun 2026</td><td><a href="https://awstreinabrasil.ontidwit.com/badge?id=c6841ec2-8940-44be-a4b3-495fc5abdd25">Ver credencial</a></td></tr>
-<tr><td>A era dos Agentes de IA</td><td>TIDWIT, jun 2026</td><td><a href="https://awstreinabrasil.ontidwit.com/badge?id=da677a5d-8244-486d-ad53-d5f6f738904a">Ver credencial</a></td></tr>
-<tr><td>Como se destacar como dev JR na sua equipe</td><td>TIDWIT, mai 2026</td><td><a href="https://awstreinabrasil.ontidwit.com/badge?id=6ad1ee9b-9eb6-4951-b2b4-9f03348bcdee">Ver credencial</a></td></tr>
-<tr><td>Descomplicando WMS, Masterclass</td><td>Kaizen Solutions, jan 2026</td><td><a href="https://kaizensolutions.trainercentralsite.com/credential-validation?credentialId=OKL3GHI6IQVNO">Ver credencial</a></td></tr>
-</table>
-<p><b>Outros cursos</b></p>
-<ul>
-<li>Fundamentals of Machine Learning and Artificial Intelligence, AWS Training &amp; Certification (2026)</li>
-<li>PostgreSQL, Alura, realizado em empresa</li>
-<li>PostgreSQL: Views, Sub-consultas e Funções, Alura, realizado em empresa</li>
-<li>HTML5, OneBitCode (jun 2025), credencial 360099</li>
-<li>CSS3, OneBitCode (jul 2025), credencial 360096</li>
-<li>British Council English Online, em curso</li>
-</ul>
-</details>
-
-<h3><picture><source media="(max-width: 600px)" srcset="temas/classico/secao-projetos-cel-v3.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/secao-projetos-med-v3.svg" width="100%"><img src="temas/classico/secao-projetos-v3.svg" width="100%" align="top" alt="Projetos"></picture></h3>
-
-<p><a href="https://github.com/caetano0062/NodeAPI"><picture><source media="(max-width: 600px)" srcset="temas/classico/projeto-NodeAPI-cel-dark.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/projeto-NodeAPI-med-dark.svg" width="100%"><img src="temas/classico/projeto-NodeAPI-dark.svg" width="100%" align="top" alt="01 · NodeAPI: API REST de usuários e produtos, com login por JWT, migrations e seeds. Node.js, Express 5, TypeScript, TypeORM, PostgreSQL, JWT, bcrypt"></picture></a>
-<a href="https://github.com/caetano0062/CinemaAPI"><picture><source media="(max-width: 600px)" srcset="temas/classico/projeto-CinemaAPI-cel-dark.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/projeto-CinemaAPI-med-dark.svg" width="100%"><img src="temas/classico/projeto-CinemaAPI-dark.svg" width="100%" align="top" alt="02 · CinemaAPI: API de cinema: filmes, salas, sessões, ingressos e pedidos, documentada com Swagger. Node.js, NestJS, TypeScript, Prisma, PostgreSQL"></picture></a>
-<a href="https://caetano0062.github.io/mente-em-galaxia/"><picture><source media="(max-width: 600px)" srcset="temas/classico/projeto-mente-em-galaxia-cel-dark.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/projeto-mente-em-galaxia-med-dark.svg" width="100%"><img src="temas/classico/projeto-mente-em-galaxia-dark.svg" width="100%" align="top" alt="03 · mente-em-galaxia: O GPT-2 aberto por dentro: 4.095 conceitos do modelo numa galáxia 3D. Python, PyTorch, transformer, autoencoder esparso, WebGL"></picture></a>
-<picture><source media="(max-width: 600px)" srcset="temas/classico/projeto-Juman-Byte-cel-dark.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/projeto-Juman-Byte-med-dark.svg" width="100%"><img src="temas/classico/projeto-Juman-Byte-dark.svg" width="100%" align="top" alt="04 · Juman-Byte: Jogo 3D feito em grupo. Minha parte: combate, inimigos, chefão e interface. Unity 6, C#, NavMesh, Input System"></picture></p>
-
-<h3><picture><source media="(max-width: 600px)" srcset="temas/classico/secao-stack-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/secao-stack-med.svg" width="100%"><img src="temas/classico/secao-stack.svg" width="100%" align="top" alt="Stack"></picture></h3>
-
-<p><picture><source media="(max-width: 600px)" srcset="temas/classico/tecnologias-cel-dark.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/tecnologias-med-dark.svg" width="100%"><img src="temas/classico/tecnologias-dark.svg" width="100%" align="top" alt="Stack. backend: Node.js, TypeScript, Express, NestJS, TypeORM, Prisma. banco: SQL, PostgreSQL. cloud: AWS, Amazon Bedrock, EC2. erp/wms: Winthor, Sankhya. + integrações entre ERP e WMS"></picture></p>
-
-<h3><picture><source media="(max-width: 600px)" srcset="temas/classico/secao-contato-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/secao-contato-med.svg" width="100%"><img src="temas/classico/secao-contato.svg" width="100%" align="top" alt="Contato"></picture></h3>
-
-<p><a href="https://www.linkedin.com/in/felipecaetanobastos/"><picture><source media="(max-width: 600px)" srcset="temas/classico/contato-linkedin-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/contato-linkedin-med.svg" width="100%"><img src="temas/classico/contato-linkedin.svg" width="33.33%" align="top" alt="LinkedIn: Fale comigo por lá"></picture></a><a href="https://www.instagram.com/caetano_basto?jplx=NGJvcms5NmxwNDcz"><picture><source media="(max-width: 600px)" srcset="temas/classico/contato-instagram-cel.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/contato-instagram-med.svg" width="100%"><img src="temas/classico/contato-instagram.svg" width="33.33%" align="top" alt="Instagram: @caetano_basto"></picture></a><a href="https://open.spotify.com/track/08dz3ygXyFur6bL7Au8u8J"><picture><source media="(max-width: 600px)" srcset="temas/classico/contato-spotify-cel-v2.svg" width="100%"><source media="(max-width: 820px)" srcset="temas/classico/contato-spotify-med-v2.svg" width="100%"><img src="temas/classico/contato-spotify-v2.svg" width="33.33%" align="top" alt="Over: Playboi Carti"></picture></a></p>
-
 </div>
+</article></div>
+</section>
+
+<section class="cap" id="problemas" aria-labelledby="t-problemas" data-linhas="8" data-sql="select problema, o_que_eu_fiz
+from problemas;">
+<h2 id="t-problemas">Problemas que investiguei</h2>
+<div class="cap-corpo">
+<ol class="casos">
+<li><h3>Pedidos constavam como enviados ao ERP sem o ERP ter concluído, e isso bloqueava o faturamento.</h3><p>Rastreei a causa provável no código: o pedido era marcado como enviado antes da confirmação do ERP. Sugeri marcar só depois e reprocessar os que ficaram presos.</p></li>
+<li><h3>Peso e volume absurdos vindos do ERP estouravam um campo do banco e paravam a tela de expedição.</h3><p>Encontrei o estouro, propus limites para os valores e ativei um trigger no PostgreSQL até a correção definitiva, que já foi desenvolvida.</p></li>
+<li><h3>Um pedido alterado no ERP depois de integrado não gerava mapa de separação.</h3><p>Comparei o pedido nos dois sistemas e vi que os itens eram atualizados, mas o total do cabeçalho não.</p></li>
+<li><h3>O endereçamento de crossdocking falhava quando a identificação de um palete era reaproveitada.</h3><p>Reproduzi o erro do início ao fim, apontei a causa e gravei um vídeo como evidência. Já foi corrigido.</p></li>
+</ol>
+<details class="aba"><summary>Ver mais 4 problemas</summary><div>
+<ol class="casos">
+<li><h3>Conferências antigas eram finalizadas, mas o percentual não atualizava no painel.</h3><p>Descobri que a busca usava a data de geração e propus usar a data de finalização. Já foi corrigido.</p></li>
+<li><h3>Uma carga inteira ficava sem mapa de separação por causa de estoque vencido, sem nenhum aviso.</h3><p>Propus um parâmetro opcional e uma mensagem de erro clara, com o endereço e a validade.</p></li>
+<li><h3>O preço de um produto não atualizava quando o valor já tinha existido antes.</h3><p>Identifiquei a regra que só considerava o registro mais recente e levei o caso ao desenvolvimento.</p></li>
+<li><h3>Ao cancelar um armazenamento, o estoque sumia do endereço no sistema, mas a mercadoria continuava lá.</h3><p>Propus gerar uma ordem de movimentação de retorno.</p></li>
+</ol>
+</div></details></div>
+</section>
+
+<section class="cap" id="projetos" aria-labelledby="t-projetos" data-linhas="4" data-sql="select nome, stack from projetos;">
+<h2 id="t-projetos">Projetos</h2>
+<div class="cap-corpo">
+<article class="projeto" data-nome="Mente em Galáxia" data-info="Python, PyTorch, transformer, autoencoder esparso, WebGL" data-liga="SQL;Jornada Tech AWS;Fundamentals of Machine Learning and Artificial Intelligence" data-sol>
+<h3>Mente em Galáxia</h3>
+<p class="meta">Python, PyTorch, transformer, autoencoder esparso, WebGL</p>
+<a class="tela" href="https://caetano0062.github.io/mente-em-galaxia/" target="_blank" rel="noopener"><img src="projetos/mente-em-galaxia.jpg" width="1200" height="675" alt="Mapa 3D de conceitos do GPT-2, com cada conceito desenhado como uma estrela" loading="lazy"></a>
+<div data-corpo>
+<p>O GPT-2 aberto por dentro. Um autoencoder esparso, escrito do zero, separou 4.095 conceitos do modelo e cada um virou uma estrela. Dá para buscar em SQL, ver o que acende em cada palavra e mexer no que ele escreve.</p>
+<dl class="fatos"><dt>94,7%</dt><dd>do comportamento do GPT-2 preservado em texto da internet. O autoencoder da OpenAI, 8 vezes maior, preserva 97,3%.</dd><dt>41 de 60</dt><dd>acertos no teste cego dos nomes dos conceitos. No chute, seriam 15.</dd><dt>7 min</dt><dd>de treino do autoencoder, só no processador, sem placa de vídeo.</dd></dl>
+<p class="links"><a href="https://caetano0062.github.io/mente-em-galaxia/" target="_blank" rel="noopener">Abrir o projeto</a> <a href="https://github.com/caetano0062/mente-em-galaxia" target="_blank" rel="noopener">Ver código no GitHub</a></p>
+</div>
+</article>
+<article class="projeto" data-nome="NodeAPI" data-info="Node.js, Express 5, TypeScript, TypeORM, PostgreSQL, JWT, bcrypt" data-liga="Node.js;Express;TypeScript;TypeORM;PostgreSQL" data-sol>
+<h3>NodeAPI</h3>
+<p class="meta">Node.js, Express 5, TypeScript, TypeORM, PostgreSQL, JWT, bcrypt</p>
+<div data-corpo>
+<p>API REST de usuários e produtos, com login por JWT, migrations e seeds.</p>
+<ul class="rotas" aria-label="Algumas rotas"><li><b>POST</b> /login</li><li><b>POST</b> /recover-password</li><li><b>PUT</b> /update-password</li><li><b>GET</b> /products</li><li><b>PATCH</b> /users-password/:id</li></ul>
+<ul class="feitos"><li>32 rotas, 26 delas protegidas por token</li><li>Recuperação de senha por e-mail, sem revelar quais e-mails estão cadastrados</li><li>Listagens com paginação e entradas validadas com Yup</li></ul>
+<p class="links"><a href="https://github.com/caetano0062/NodeAPI" target="_blank" rel="noopener">Ver código no GitHub</a></p>
+</div>
+</article>
+<article class="projeto" data-nome="CinemaAPI" data-info="Node.js, NestJS, TypeScript, Prisma, PostgreSQL" data-liga="Node.js;NestJS;TypeScript;Prisma;PostgreSQL" data-sol>
+<h3>CinemaAPI</h3>
+<p class="meta">Node.js, NestJS, TypeScript, Prisma, PostgreSQL</p>
+<div data-corpo>
+<p>API de cinema: filmes, salas, sessões, ingressos e pedidos, documentada com Swagger.</p>
+<ol class="cadeia" aria-label="Como os dados se ligam"><li>Cinema</li><li>Sala</li><li>Sessão</li><li>Ingresso</li><li>Pedido</li></ol>
+<ul class="feitos"><li>7 módulos no NestJS e 35 rotas de cadastro, consulta, edição e exclusão</li><li>8 tabelas relacionadas no PostgreSQL, criadas por migration do Prisma</li><li>Dados de entrada validados em todas as rotas de cadastro</li></ul>
+<p class="links"><a href="https://github.com/caetano0062/CinemaAPI" target="_blank" rel="noopener">Ver código no GitHub</a></p>
+</div>
+</article>
+<article class="projeto" data-nome="Juman Byte" data-info="Unity 6, C#, NavMesh, Input System" data-sol>
+<h3>Juman Byte</h3>
+<p class="meta">Unity 6, C#, NavMesh, Input System</p>
+<div data-corpo>
+<p>Jogo 3D de ação feito em grupo. Minha parte foi o combate: espada, vida, inimigos que perseguem o jogador, o chefão e a seta que aponta onde ele está.</p>
+<p class="links">Código em repositório privado</p>
+</div>
+</article></div>
+</section>
+
+<section class="cap" id="stack" aria-labelledby="t-stack" data-linhas="4" data-sql="select categoria, string_agg(nome, ', ')
+from stack group by categoria
+order by min(ordem);">
+<h2 id="t-stack">Conhecimentos técnicos</h2>
+<div class="cap-corpo">
+<dl class="tecs"><dt>Backend</dt><dd><article data-nome="Node.js" data-info="backend"><button type="button" class="tec">Node.js</button></article><article data-nome="TypeScript" data-info="backend"><button type="button" class="tec">TypeScript</button></article><article data-nome="Express" data-info="backend"><button type="button" class="tec">Express</button></article><article data-nome="NestJS" data-info="backend"><button type="button" class="tec">NestJS</button></article><article data-nome="TypeORM" data-info="backend"><button type="button" class="tec">TypeORM</button></article><article data-nome="Prisma" data-info="backend"><button type="button" class="tec">Prisma</button></article></dd>
+<dt>Banco de dados</dt><dd><article data-nome="SQL" data-info="banco"><button type="button" class="tec">SQL</button></article><article data-nome="PostgreSQL" data-info="banco"><button type="button" class="tec">PostgreSQL</button></article></dd>
+<dt>Cloud</dt><dd><article data-nome="AWS" data-info="cloud"><button type="button" class="tec">AWS</button></article><article data-nome="Amazon Bedrock" data-info="cloud"><button type="button" class="tec">Amazon Bedrock</button></article><article data-nome="EC2" data-info="cloud"><button type="button" class="tec">EC2</button></article></dd>
+<dt>ERP e WMS</dt><dd><article data-nome="Winthor" data-info="erp/wms"><button type="button" class="tec">Winthor</button></article><article data-nome="Sankhya" data-info="erp/wms"><button type="button" class="tec">Sankhya</button></article></dd></dl>
+<p class="usado" role="status">Clique em um nome para ver na galáxia onde usei.</p></div>
+</section>
+
+<section class="cap" id="cursos" aria-labelledby="t-cursos" data-linhas="14" data-sql="select curso, emissor, credencial
+from cursos;">
+<h2 id="t-cursos">Cursos e certificados</h2>
+<div class="cap-corpo">
+<div class="cursos">
+<article data-nome="AWS Cloud Practitioner Essentials" data-info="TIDWIT, jun 2026" data-liga="AWS"><h3>AWS Cloud Practitioner Essentials</h3><p>TIDWIT, jun 2026</p><div data-corpo><p><a href="https://awstreinabrasil.ontidwit.com/badge?id=b916be10-5707-4331-b33d-40316e97fe3d" target="_blank" rel="noopener">Ver credencial</a></p></div></article>
+<article data-nome="AWS GenAI Fundamentals" data-info="TIDWIT, abr 2026" data-liga="AWS"><h3>AWS GenAI Fundamentals</h3><p>TIDWIT, abr 2026</p><div data-corpo><p><a href="https://awstreinabrasil.ontidwit.com/badge?id=2675477b-78ee-4938-a9d7-c9783ad5a1ad" target="_blank" rel="noopener">Ver credencial</a></p></div></article>
+<article data-nome="AWS AI Fundamentals" data-info="TIDWIT, jun 2026" data-liga="AWS"><h3>AWS AI Fundamentals</h3><p>TIDWIT, jun 2026</p><div data-corpo><p><a href="https://awstreinabrasil.ontidwit.com/badge?id=efd66f38-5bc6-4b49-96fc-ebe497405cec" target="_blank" rel="noopener">Ver credencial</a></p></div></article>
+<article data-nome="AWS Cloud Fundamentals" data-info="TIDWIT, abr 2026" data-liga="AWS"><h3>AWS Cloud Fundamentals</h3><p>TIDWIT, abr 2026</p><div data-corpo><p><a href="https://awstreinabrasil.ontidwit.com/badge?id=f73b00d6-9e22-4cd0-b231-82b9512ae805" target="_blank" rel="noopener">Ver credencial</a></p></div></article>
+<article data-nome="IA sem Limites" data-info="TIDWIT, jun 2026" data-liga="AWS"><h3>IA sem Limites</h3><p>TIDWIT, jun 2026</p><div data-corpo><p><a href="https://awstreinabrasil.ontidwit.com/badge?id=c6841ec2-8940-44be-a4b3-495fc5abdd25" target="_blank" rel="noopener">Ver credencial</a></p></div></article>
+<article data-nome="A era dos Agentes de IA" data-info="TIDWIT, jun 2026" data-liga="AWS"><h3>A era dos Agentes de IA</h3><p>TIDWIT, jun 2026</p><div data-corpo><p><a href="https://awstreinabrasil.ontidwit.com/badge?id=da677a5d-8244-486d-ad53-d5f6f738904a" target="_blank" rel="noopener">Ver credencial</a></p></div></article>
+<article data-nome="Como se destacar como dev JR na sua equipe" data-info="TIDWIT, mai 2026" data-liga=""><h3>Como se destacar como dev JR na sua equipe</h3><p>TIDWIT, mai 2026</p><div data-corpo><p><a href="https://awstreinabrasil.ontidwit.com/badge?id=6ad1ee9b-9eb6-4951-b2b4-9f03348bcdee" target="_blank" rel="noopener">Ver credencial</a></p></div></article>
+<article data-nome="Descomplicando WMS, Masterclass" data-info="Kaizen Solutions, jan 2026" data-liga=""><h3>Descomplicando WMS, Masterclass</h3><p>Kaizen Solutions, jan 2026</p><div data-corpo><p><a href="https://kaizensolutions.trainercentralsite.com/credential-validation?credentialId=OKL3GHI6IQVNO" target="_blank" rel="noopener">Ver credencial</a></p></div></article>
+<article data-nome="Fundamentals of Machine Learning and Artificial Intelligence" data-titulo="Fundamentals of Machine Learning and Artificial Intelligence" data-info="AWS Training &amp; Certification (2026)" data-liga="AWS"><h3>Fundamentals of Machine Learning and Artificial Intelligence</h3><p>AWS Training &amp; Certification (2026)</p></article>
+<article data-nome="PostgreSQL, Alura" data-titulo="PostgreSQL" data-info="Alura, realizado em empresa" data-liga="PostgreSQL;SQL"><h3>PostgreSQL</h3><p>Alura, realizado em empresa</p></article>
+<article data-nome="PostgreSQL: Views, Sub-consultas e Funções" data-titulo="PostgreSQL: Views, Sub-consultas e Funções" data-info="Alura, realizado em empresa" data-liga="PostgreSQL;SQL"><h3>PostgreSQL: Views, Sub-consultas e Funções</h3><p>Alura, realizado em empresa</p></article>
+<article data-nome="HTML5" data-titulo="HTML5" data-info="OneBitCode (jun 2025), credencial 360099" data-liga=""><h3>HTML5</h3><p>OneBitCode (jun 2025), credencial 360099</p></article>
+<article data-nome="CSS3" data-titulo="CSS3" data-info="OneBitCode (jul 2025), credencial 360096" data-liga=""><h3>CSS3</h3><p>OneBitCode (jul 2025), credencial 360096</p></article>
+<article data-nome="British Council English Online" data-titulo="British Council English Online" data-info="em curso" data-liga=""><h3>British Council English Online</h3><p>em curso</p></article>
+</div></div>
+</section>
+
+<section class="cap" id="objetivos" aria-labelledby="t-objetivos" data-linhas="4" data-sql="select nome, areas from objetivos;">
+<h2 id="t-objetivos">Objetivos de carreira</h2>
+<div class="cap-corpo">
+<div class="objetivos">
+<div class="objetivo" data-objetivo="Software Engineer" data-tem="NodeAPI;CinemaAPI;TypeScript;NestJS;PostgreSQL"><h3>Software Engineer</h3><p class="meta">Engenharia de Software</p><ul><li><b>Backend</b> <span>serviços, regras de negócio e banco de dados</span></li><li><b>APIs e integrações</b> <span>sistemas diferentes trocando dados</span></li><li><b>Arquitetura</b> <span>como dividir e organizar um sistema</span></li><li><b>Testes</b> <span>garantir que cada mudança continua funcionando</span></li></ul></div>
+<div class="objetivo" data-objetivo="AWS Cloud Architect" data-tem="AWS;EC2;AWS Cloud Practitioner Essentials;AWS Cloud Fundamentals"><h3>AWS Cloud Architect</h3><p class="meta">Arquitetura de nuvem</p><ul><li><b>Serverless</b> <span>rodar código sem cuidar de servidor</span></li><li><b>Infra como código</b> <span>criar o ambiente a partir de arquivos versionados</span></li><li><b>Segurança</b> <span>acessos, redes e proteção dos dados</span></li><li><b>MLOps</b> <span>levar modelos para produção e acompanhar</span></li></ul></div>
+<div class="objetivo" data-objetivo="AI Engineer" data-tem="Mente em Galáxia;Jornada Tech AWS;Amazon Bedrock;AWS GenAI Fundamentals;A era dos Agentes de IA"><h3>AI Engineer</h3><p class="meta">Engenharia de IA</p><ul><li><b>IA generativa</b> <span>modelos que criam texto, imagem e código</span></li><li><b>RAG</b> <span>respostas baseadas nos documentos da empresa</span></li><li><b>Agentes de IA</b> <span>IA que usa ferramentas e executa tarefas</span></li><li><b>Deep learning</b> <span>redes neurais em várias camadas</span></li></ul></div>
+<div class="objetivo" data-objetivo="Machine Learning" data-tem="Mente em Galáxia;Fundamentals of Machine Learning and Artificial Intelligence;AWS AI Fundamentals;SQL"><h3>Machine Learning</h3><p class="meta">Aprendizado de máquina</p><ul><li><b>Deep learning</b> <span>redes neurais em várias camadas</span></li><li><b>Estatística</b> <span>medir, comparar e confiar no resultado</span></li><li><b>Engenharia de dados</b> <span>coletar, limpar e entregar os dados</span></li><li><b>MLOps</b> <span>levar modelos para produção e acompanhar</span></li></ul></div>
+</div></div>
+</section>
+
+<section class="cap" id="contato" aria-labelledby="t-contato" data-linhas="4" data-sql="select canal, handle from contato
+where ativo = true;">
+<h2 id="t-contato">Contato</h2>
+<div class="cap-corpo">
+<div class="contatos">
+<article data-nome="LinkedIn" data-info="Fale comigo por lá"><a href="https://www.linkedin.com/in/felipecaetanobastos/" target="_blank" rel="noopener"><b>LinkedIn</b> <span>Fale comigo por lá</span></a></article>
+<article data-nome="GitHub" data-info="@caetano0062"><a href="https://github.com/caetano0062" target="_blank" rel="noopener"><b>GitHub</b> <span>@caetano0062</span></a></article>
+<article data-nome="Instagram" data-info="@caetano_basto"><a href="https://www.instagram.com/caetano_basto" target="_blank" rel="noopener"><b>Instagram</b> <span>@caetano_basto</span></a></article>
+<article data-nome="Over" data-info="Playboi Carti, no Spotify"><a href="https://open.spotify.com/track/08dz3ygXyFur6bL7Au8u8J" target="_blank" rel="noopener"><b>Over</b> <span>Playboi Carti, no Spotify</span></a></article>
+</div>
+<p class="rodape"><button type="button" data-imprimir>Salvar em PDF</button> <a href="#curriculo">Voltar ao começo</a> <a href="classico.html">Ver o tema clássico</a></p></div>
+</section>
 </main>
 </div>
-<script type="module" src="tema.js"></script>
+<script type="module" src="site.js"></script>
 </body>
 </html>

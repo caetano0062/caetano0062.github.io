@@ -23,12 +23,13 @@ img { max-width: 100%; }
 .pagina { max-width: 1000px; margin: 0 auto; padding: 76px 24px 40px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .botoes { position: absolute; top: 20px; right: 24px; z-index: 1; display: flex; gap: 8px; }
-.botoes button {
+.botoes button, .botoes a {
+  text-decoration: none;
   display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px;
   font: 12px/1.5 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   color: var(--texto); background: var(--botao); border: 1px solid var(--linha); border-radius: 6px; cursor: pointer;
 }
-.botoes button:hover, .botoes [aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); }
+.botoes button:hover, .botoes a:hover, .botoes [aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); }
 .botoes svg { width: 16px; height: 16px; fill: currentColor; }
 /* Com espaço sobrando ao lado da página, os botões acompanham a rolagem. */
 @media (min-width: 1500px) { .botoes { position: fixed; } }
@@ -74,7 +75,7 @@ img { max-width: 100%; }
 @media (max-width: 767px) {
   .pagina { padding: 72px 14px 28px; }
   .botoes { top: 14px; right: 14px; }
-  .botoes button { min-height: 44px; }
+  .botoes button, .botoes a { min-height: 44px; }
   .musica { left: 12px; top: 68px; }
   .musica button { min-width: 32px; height: 40px; } .musica li button { min-height: 44px; }
 }

@@ -8,7 +8,7 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ruido(p);p=p*2.03+ve
 
 const TELA_V = `attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0,1);}`;
 const NUVEM_F = `precision highp float;varying vec2 v;
-uniform float t,asp,tanF,zoom,forca;uniform vec2 desvio,centro,mouse;uniform mat3 giro;uniform vec3 olho;uniform vec4 ondas[4];uniform vec3 nova;
+uniform float t,asp,tanF,zoom,forca,nucleo,aurora;uniform vec3 violeta,lilas,areia,fundo,nuc1,nuc2;uniform vec2 desvio,centro,mouse;uniform mat3 giro;uniform vec3 olho;uniform vec4 ondas[4];uniform vec3 nova;
 ${RUIDO}
 void main(){
  vec2 n=v-desvio;
@@ -25,16 +25,21 @@ void main(){
  float fio=fbm(p*3.1+q*1.6-t*.012);
  float nuvem=smoothstep(.34,.68,f*.78+fio*.22);
  float buraco=smoothstep(.47,.64,fbm(p*1.7+q.zxy*1.5+31.));
- vec2 c=(v-centro)*vec2(asp,1.)/zoom;c.y-=.13;
+ vec2 c=(v-centro)*vec2(asp,1.)/zoom;vec2 nuc=c*vec2(1.,1.7);c.y-=.13;
  float m=exp(-dot(c*vec2(.82,1.12),c*vec2(.82,1.12))*.95);
- vec3 violeta=vec3(.21,.15,.42),lilas=vec3(.45,.38,.70),areia=vec3(.60,.50,.45),fundo=vec3(.026,.021,.05);
  vec3 cor=mix(violeta*.45,lilas,nuvem);
  cor=mix(cor,areia,smoothstep(.50,.66,q.x)*nuvem*smoothstep(-.35,.45,c.y)*.85);
  cor*=.22+nuvem*1.05;cor*=1.-buraco*.88;
  vec3 s=fundo*(.5+f*.7)+cor*m*1.12;
  s+=violeta*exp(-dot(c,c)*5.)*.42;
+ s+=(nuc1*exp(-dot(nuc,nuc)*34.)*.62+nuc2*exp(-dot(nuc,nuc)*7.)*.26)*nucleo;
  s+=lilas*(perto*.09+brilhoOnda*.30)*(.3+nuvem);
  vec2 dn=(v-nova.xy)*vec2(asp,1.);s+=mix(lilas,vec3(1.,.72,.42),.45)*nova.z*.6*exp(-dot(dn,dn)*7.)*(.25+nuvem);
+ if(aurora>.01){ // cortinas de luz: seguem o giro do céu e ficam no alto da tela
+  vec3 d=dir*3.2;float dobra=fbm(vec3(d.x,d.z,t*.03))*2.2;
+  float fita=fbm(vec3(d.x*2.6+dobra,d.z*2.6-dobra,t*.045)),raio=fbm(vec3(d.x*13.+dobra*3.,d.z*13.,t*.09));
+  float faixa=smoothstep(.40,.66,fita)*(.45+raio*1.1);float h=v.y-dobra*.22+.25;
+  s+=aurora*faixa*smoothstep(-.35,.22,h)*smoothstep(1.35,.25,h)*mix(vec3(.10,.56,.40),vec3(.30,.20,.60),smoothstep(.05,.85,h))*(1.-buraco*.45);}
  s*=1.-smoothstep(.75,1.9,length(v*vec2(min(asp,1.2),1.)))*.75;
  s=max(s,0.);s=s/(1.+s*.75);
  gl_FragColor=vec4(sqrt(s),1.);}`;
@@ -44,7 +49,8 @@ void main(){vec3 c=texture2D(tex,v*.5+.5).rgb;c*=c;c+=(g(gl_FragCoord.xy)-.5)/11
 
 const GRAO_V = `precision highp float;
 attribute vec4 orb;attribute vec3 cor;attribute vec2 tam;attribute vec2 ini;attribute vec3 iniCor;
-uniform mat4 vp;uniform float t,spin,asp,px,intro,forca,dpr;uniform vec2 mouse;uniform vec4 ondas[4];varying vec4 vc;
+uniform mat4 vp;uniform float t,spin,asp,px,intro,forca,dpr,tinge;uniform vec3 gF,gM,gQ;uniform vec2 mouse;uniform vec4 ondas[4];varying vec4 vc;
+vec3 matiz(vec3 c){float q=c.r-c.b;vec3 n=q<0.?mix(gM,gF,min(1.,-q*2.4)):mix(gM,gQ,min(1.,q*2.4));return mix(c,n*max(c.r,max(c.g,c.b)),tinge);}
 void main(){
  float s=tam.y,an=orb.y+spin*orb.w;vec3 p=vec3(cos(an)*orb.x,orb.z,sin(an)*orb.x);
  p.y+=sin(t*.7+s*40.)*.018;float luz=0.;
@@ -63,7 +69,7 @@ void main(){
  float tl=clamp(tam.x*px/c.w,.9*dpr,26.*dpr);
  gl_PointSize=mix(1.9*dpr,tl,e)*(1.+luz*.7);
  float a=pisca*smoothstep(.12,.9,c.w)*min(1.,.45+tam.x*px/c.w*.45);
- vc=vec4(mix(iniCor,cor*(1.+luz*1.4),e),mix(.95,a,e));}`;
+ vc=vec4(matiz(mix(iniCor,cor*(1.+luz*1.4),e)),mix(.95,a,e));}`;
 const PONTO_F = `precision mediump float;varying vec4 vc;void main(){float d=length(gl_PointCoord-.5)*2.;
  float a=smoothstep(1.,.15,d);gl_FragColor=vec4(vc.rgb*vc.a*a,0.);}`;
 const ASTRO_V = `attribute vec4 pos;attribute vec4 cor;uniform mat4 vp;varying vec4 vc;
@@ -146,7 +152,7 @@ export function criarMotor(canvas) {
       gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, nw, nh);
       usar(pNuvem); const u = pNuvem.u; ligar(pNuvem.a.a, bTela, 2);
       gl.uniform1f(u.t, q.t); gl.uniform1f(u.asp, q.asp); gl.uniform1f(u.tanF, q.tanF); gl.uniform1f(u.zoom, q.zoom);
-      gl.uniform1f(u.forca, q.forca); gl.uniform2fv(u.desvio, q.desvio); gl.uniform2fv(u.centro, q.centro);
+      gl.uniform1f(u.forca, q.forca); gl.uniform1f(u.nucleo, q.nucleo); gl.uniform1f(u.aurora, q.pal.aurora[0]); ['violeta', 'lilas', 'areia', 'fundo', 'nuc1', 'nuc2'].forEach((n) => gl.uniform3fv(u[n], q.pal[n])); gl.uniform2fv(u.desvio, q.desvio); gl.uniform2fv(u.centro, q.centro);
       gl.uniform2fv(u.mouse, q.mouse); gl.uniformMatrix3fv(u.giro, false, q.giro); gl.uniform3fv(u.olho, q.olho);
       gl.uniform4fv(u.ondas, q.ondas); gl.uniform3fv(u.nova, q.nova);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -161,6 +167,7 @@ export function criarMotor(canvas) {
       ligar(a.orb, bOrb, 4); ligar(a.cor, bCor, 3); ligar(a.tam, bTam, 2); ligar(a.ini, bIni, 2); ligar(a.iniCor, bIniCor, 3);
       gl.uniformMatrix4fv(u.vp, false, q.vp); gl.uniform1f(u.t, q.t); gl.uniform1f(u.spin, q.spin); gl.uniform1f(u.asp, q.asp);
       gl.uniform1f(u.px, q.px); gl.uniform1f(u.intro, q.intro); gl.uniform1f(u.forca, q.forca); gl.uniform1f(u.dpr, q.dpr);
+      gl.uniform1f(u.tinge, q.pal.tinge[0]); ['gF', 'gM', 'gQ'].forEach((n) => gl.uniform3fv(u[n], q.pal[n]));
       gl.uniform2fv(u.mouse, q.mouse); gl.uniform4fv(u.ondas, q.ondas);
       gl.drawArrays(gl.POINTS, 0, Math.round(total * q.fracao));
     },

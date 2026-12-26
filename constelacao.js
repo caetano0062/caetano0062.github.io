@@ -1,39 +1,31 @@
 // Constelação dos objetivos de carreira. Tem um lugar fixo no espaço, atrás da galáxia:
 // gira e some de vista com o resto do céu. Cresce quando a pessoa olha para ela: 4 estrelas grandes e, nos galhos, as áreas ligadas.
-// x e y são a posição no desenho (x para a direita, y para cima). `tem` são itens
-// que já existem na galáxia; o nome precisa ser igual ao do planeta.
-export const OBJETIVOS = [
-  { nome: 'Software Engineer', titulo: 'Software Engineer', info: 'Engenharia de Software', x: -0.62, y: -0.2,
-    tem: ['NodeAPI', 'CinemaAPI', 'TypeScript', 'NestJS', 'PostgreSQL'],
-    areas: ['Backend', 'APIs e integrações', 'Arquitetura', 'Testes'] },
-  { nome: 'AWS Cloud Architect', titulo: 'AWS Cloud Architect', info: 'Arquitetura de nuvem', x: -0.08, y: 0.03,
-    tem: ['AWS', 'EC2', 'AWS Cloud Practitioner Essentials', 'AWS Cloud Fundamentals'],
-    areas: ['Serverless', 'Infra como código', 'Segurança', 'MLOps'] },
-  { nome: 'AI Engineer', titulo: 'AI Engineer', info: 'Engenharia de IA', x: 0.46, y: 0.26,
-    tem: ['Mente em Galáxia', 'Jornada Tech AWS', 'Amazon Bedrock', 'AWS GenAI Fundamentals', 'A era dos Agentes de IA'],
-    areas: ['IA generativa', 'RAG', 'Agentes de IA', 'Deep learning'] },
-  { nome: 'Machine Learning', titulo: 'Machine Learning', info: 'Aprendizado de máquina', x: 0.7, y: -0.3,
-    tem: ['Mente em Galáxia', 'Fundamentals of Machine Learning and Artificial Intelligence', 'AWS AI Fundamentals', 'SQL'],
-    areas: ['Deep learning', 'Estatística', 'Engenharia de dados', 'MLOps'] },
-];
+// Os textos moram no index.html (seção "objetivos"); aqui fica só o desenho: x para a direita, y para cima.
+const ESTRELAS = { 'Software Engineer': [-0.62, -0.2], 'AWS Cloud Architect': [-0.08, 0.03], 'AI Engineer': [0.46, 0.26], 'Machine Learning': [0.7, -0.3] };
+const blocos = [...document.querySelectorAll('[data-objetivo]')];
+export const OBJETIVOS = blocos.map((e) => ({
+  nome: e.dataset.objetivo, titulo: e.querySelector('h3').textContent, info: e.querySelector('.meta').textContent,
+  x: ESTRELAS[e.dataset.objetivo][0], y: ESTRELAS[e.dataset.objetivo][1], tem: e.dataset.tem.split(';'), areas: [...e.querySelectorAll('li b')].map((b) => b.textContent),
+}));
 
 // Áreas que aparecem em dois objetivos são a mesma estrela, ligada às duas.
 export const AREAS = {
-  Backend: { x: -1, y: -0.02, texto: 'serviços, regras de negócio e banco de dados' },
-  'APIs e integrações': { x: -0.7, y: 0.26, texto: 'sistemas diferentes trocando dados' },
-  Arquitetura: { x: -0.4, y: -0.56, texto: 'como dividir e organizar um sistema' },
-  Testes: { x: -0.92, y: -0.54, texto: 'garantir que cada mudança continua funcionando' },
-  Serverless: { x: -0.3, y: 0.44, texto: 'rodar código sem cuidar de servidor' },
-  'Infra como código': { x: -0.06, y: -0.42, texto: 'criar o ambiente a partir de arquivos versionados' },
-  Segurança: { x: 0.08, y: 0.5, texto: 'acessos, redes e proteção dos dados' },
-  MLOps: { x: 0.3, y: -0.24, texto: 'levar modelos para produção e acompanhar' },
-  'IA generativa': { x: 0.36, y: 0.62, texto: 'modelos que criam texto, imagem e código' },
-  RAG: { x: 0.72, y: 0.58, texto: 'respostas baseadas nos documentos da empresa' },
-  'Agentes de IA': { x: 0.96, y: 0.32, texto: 'IA que usa ferramentas e executa tarefas' },
-  'Deep learning': { x: 0.98, y: 0, texto: 'redes neurais em várias camadas' },
-  Estatística: { x: 1.02, y: -0.44, texto: 'medir, comparar e confiar no resultado' },
-  'Engenharia de dados': { x: 0.52, y: -0.62, texto: 'coletar, limpar e entregar os dados' },
+  Backend: { x: -1, y: -0.02 },
+  'APIs e integrações': { x: -0.7, y: 0.26 },
+  Arquitetura: { x: -0.4, y: -0.56 },
+  Testes: { x: -0.92, y: -0.54 },
+  Serverless: { x: -0.3, y: 0.44 },
+  'Infra como código': { x: -0.06, y: -0.42 },
+  Segurança: { x: 0.08, y: 0.5 },
+  MLOps: { x: 0.3, y: -0.24 },
+  'IA generativa': { x: 0.36, y: 0.62 },
+  RAG: { x: 0.72, y: 0.58 },
+  'Agentes de IA': { x: 0.96, y: 0.32 },
+  'Deep learning': { x: 0.98, y: 0 },
+  Estatística: { x: 1.02, y: -0.44 },
+  'Engenharia de dados': { x: 0.52, y: -0.62 },
 };
+blocos.forEach((e) => e.querySelectorAll('li').forEach((li) => { AREAS[li.querySelector('b').textContent].texto = li.querySelector('span').textContent; }));
 const LINHA = [[0, 1], [1, 2], [2, 3]]; // o traço principal da constelação
 
 const lim = (x, a, b) => Math.min(b, Math.max(a, x));
