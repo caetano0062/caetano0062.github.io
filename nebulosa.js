@@ -1,6 +1,7 @@
 import { ORBITAS, PERFIL, lerPlanetas, lerFicha } from './nebulosa-dados.js';
 import { criarMotor } from './nebulosa-gl.js';
 import { OBJETIVOS, AREAS, criarConstelacao } from './constelacao.js';
+import { criarCaminho } from './caminho.js';
 
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAN = 0.42, TAU = Math.PI * 2;
@@ -208,6 +209,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
   planetas.forEach((p) => criarEtiqueta(p, p.nome, p.orbita === 'experiencias' ? p.titulo : p.info));
   const bCeu = no('button', '', 'Objetivos'); bCeu.type = 'button'; bCeu.append(no('small', '', OBJETIVOS.length)); bCeu.addEventListener('click', () => (noCeu && painel.hidden ? voltarCeu() : verCeu()));
   const ceu = criarConstelacao({ calmo, cores: COR, etiquetas: $('.neb-planetas'), aoClicar: (e) => abrirObjetivo(e) });
+  const trilha = criarCaminho({ calmo, cores: COR, etiquetas: $('.neb-planetas'), projetos: planetas, aoClicar: (e) => seguirTrilha(e) });
   ORBITAS.forEach((o) => {
     if (o.id === 'contato') $('.neb-nav').append(bCeu);
     const b = no('button', '', o.nome); b.type = 'button'; b.append(no('small', '', o.itens.length));
@@ -223,6 +225,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
   let explorando = false; // falso enquanto o currículo está na frente
   // Cor atual e cor de destino. COR usa os mesmos vetores, então linhas e estrelas acompanham.
   const pal = structuredClone(PALETAS.nebulosa); let palAlvo = PALETAS.nebulosa; COR.areia = pal.e1; COR.lilas = pal.e2; COR.sol = pal.e3;
+  let destino = null, paradaPerto = null, voo = 0; // parada do caminho aberta, parada sob o mouse e fim do voo lento
   let noCeu = false, objetivo = null, estrelaPerto = null; // constelação aberta, objetivo no painel, estrela sob o mouse
   const cam = { yaw: 0.5, inc: 0.5, dist: 9, x: 0, y: 0, z: 0, dx: 0, dy: 0 }, alvo = { ...cam };
   const mouse = { x: -9, y: -9, nx: 0, ny: 0, forca: 0, on: false, sx: 0, sy: 0 };
@@ -244,6 +247,8 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     const tam = largo() ? lim(H * 0.115, 76, 104) : 58, nx = largo() ? -0.4 : 1 - 2 * (tam + 16) / W, ny = largo() ? 0.55 : 1 - 2 * (68 + tam * 0.62) / H;
     const C = [0, 1, 2].map((i) => b[i] * base + (r[i] * nx * TAN * asp + u[i] * ny * TAN - b[i]) * fundo);
     ceu.ancorar({ C, r, u, S: tam * fundo * 2 * TAN / H, fundo }); yawCeu = Math.atan2(-C[0], -C[2]);
+    trilha.ancorar((x, y, alem) => [0, 1, 2].map((i) => b[i] * base + (r[i] * x * TAN * asp + u[i] * y * TAN - b[i]) * (base + alem)),
+      (d, h, f) => [r[0] * d - sy * f, h, r[2] * d - cy * f].map((v) => v * base / 7.4), largo());
   }
   function medir() {
     W = innerWidth; H = innerHeight; asp = W / H;
@@ -320,6 +325,13 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     mostrarPainel(p);
     explodir(p);
   }
+  // Viaja pelo caminho até a parada e abre o projeto ali. De uma parada para outra, volta pelo núcleo.
+  function seguirTrilha(e) {
+    const antes = destino && aberto === destino.e.p && destino.e !== e ? destino : null, de = antes ? -Math.abs(antes.u) : 0;
+    abrir(e.p); destino = { e, volta: antes && antes.e, de, u: calmo ? 1 : de, s: 0 }; voo = t + (antes ? 4.4 : 3.2); alvo.yaw = maisPerto(YAW + e.volta); alvo.inc = inclBase; alvo.dist = 5;
+    const outra = trilha.paradas[(trilha.paradas.indexOf(e) + 1) % trilha.paradas.length], bt = no('button', '', `Ir para ${outra.nome} →`);
+    bt.type = 'button'; bt.onclick = () => seguirTrilha(outra); corpo.querySelector('.neb-vizinhos').replaceChildren(bt);
+  }
   const chip = (q) => { const b = no('button', 'chip' + (q.sol ? ' sol' : ''), q.nome); b.type = 'button'; b.onclick = () => abrir(q);
     b.onpointerenter = b.onfocus = () => { foco = q; }; b.onpointerleave = b.onblur = () => { if (foco === q) foco = null; }; return b; };
   corpo.addEventListener('scroll', () => painel.style.setProperty('--lido', corpo.scrollHeight > corpo.clientHeight + 4 ? (corpo.scrollTop / (corpo.scrollHeight - corpo.clientHeight)).toFixed(3) : 1), { passive: true });
@@ -335,7 +347,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     if (painel.hidden) return false;
     const p = aberto || objetivo, eraCeu = noCeu && objetivo; aberto = null; objetivo = null; painel.classList.remove('aberto'); raiz.classList.remove('com-painel');
     const tinha = painel.contains(document.activeElement);
-    painel.hidden = true; if (tinha && p) p.etq.focus({ preventScroll: true });
+    painel.hidden = true; if (destino) voo = t + 2.4; if (tinha && p) (destino ? destino.e : p).etq.focus({ preventScroll: true });
     foco = null;
     if (eraCeu) { olharCeu(); falar('select nome, areas from objetivos;', linhas(OBJETIVOS.length)); return true; }
     if (veioDe) { const o = veioDe; veioDe = null; verOrbita(o); return true; }
@@ -351,13 +363,13 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
   function explorar(direto) {
     if (explorando) return;
     if (!calmo && !direto) { const c = capturar(N); motor.inicio(c.ini, c.cor); intro = 0; introAlvo = 1; introDur = 2.6; }
-    explorando = true; aoExplorar(); centralizar(); ceu.refazer(); larg.clear();
+    explorando = true; aoExplorar(); centralizar(); ceu.refazer(); trilha.refazer(); larg.clear();
     raiz.classList.add('viva'); tornarFocavel(true);
     if (!direto) { falar('select * from galaxia;', linhas(planetas.length)); $('[data-voltar]').focus({ preventScroll: true }); }
   }
   function voltar(id) {
     if (!explorando) return; veioDe = null; parar(); fechar();
-    explorando = false; foco = null; tituloQuadro(); dispensarDica(); raiz.classList.remove('viva'); tornarFocavel(false); ceu.refazer(); larg.clear(); aoVoltar(id);
+    explorando = false; foco = null; tituloQuadro(); dispensarDica(); raiz.classList.remove('viva'); tornarFocavel(false); ceu.refazer(); trilha.refazer(); larg.clear(); aoVoltar(id);
   }
 
   function listar(sql, achados) {
@@ -437,7 +449,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     const sql = txt.trim().replace(/;$/, ''), min = semAcento(sql).replace(/\s+/g, ' ');
     if (!sql) return;
     const mostra = sql + (sql.startsWith('\\') ? '' : ';');
-    if (min === '\\dt' || min === '\\d') return falar(mostra, `perfil, ${ORBITAS.map((o) => o.id).join(', ')}, problemas, objetivos, galaxia`);
+    if (min === '\\dt' || min === '\\d') return falar(mostra, `perfil, ${ORBITAS.map((o) => o.id).join(', ')}, problemas, objetivos, destaques, galaxia`);
     const cor = min.match(/^set paleta (?:to|=) '?(\w+)'?$/); if (cor) { if (PALETAS[cor[1]]) aoTrocarCores(cor[1]); else falar(mostra, `ERROR: paleta "${cor[1]}" does not exist. Tente ${Object.keys(PALETAS).join(', ')}`); return; }
     if (min === '\\q') { voltar(); return; }
     const m = min.match(/^select .+? from ([a-z_]+)(?: where \w+ (=|like|ilike) '([^']*)')?(?: (?:order|group) by .+| limit \d+)?$/);
@@ -448,6 +460,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     const [, tab, op, val] = m, o = ORBITAS.find((q) => q.id === tab);
     if (tab === 'perfil') return abrir(globo);
     if (tab === 'problemas') return voltar('problemas');
+    if (tab === 'destaques') { listar(mostra, trilha.paradas.map((e) => e.p)); return falar(mostra, linhas(trilha.paradas.length)); }
     if (tab === 'objetivos') {
       const v = (val || '').replace(/%/g, ''), bons = val === undefined ? ceu.grandes : ceu.grandes.filter((q) => (op === '=' ? semAcento(q.nome) === v : semAcento(q.nome).includes(v)));
       if (bons.length === 1) abrirObjetivo(bons[0]); else if (bons.length) verCeu();
@@ -501,6 +514,8 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     if (arrasto >= 6 || e.type === 'pointercancel' || dedos.size) return;
     const agora = performance.now(), estrela = ceu.achar(e.clientX, e.clientY, e.pointerType === 'mouse' ? 24 : 34, noCeu), p = noCeu ? null : achar(e.clientX, e.clientY, e.pointerType === 'mouse' ? 22 : 34);
     if (estrela && !p && (noCeu || painel.hidden)) { if (noCeu) abrirObjetivo(estrela); else { lancarOnda(...ndc(e), true); verCeu(); } cliqueVazio = false; ultClique = agora; return; }
+    const parada = p || noCeu || orbita || !painel.hidden ? null : trilha.achar(e.clientX, e.clientY, e.pointerType === 'mouse' ? 18 : 28);
+    if (parada) { seguirTrilha(parada); cliqueVazio = false; ultClique = agora; return; }
     if (p) { abrir(p); cliqueVazio = false; ultClique = agora; return; }
     const [nx, ny] = ndc(e), duplo = cliqueVazio && agora - ultClique < 350;
     lancarOnda(nx, ny, duplo); let havia = fechar() || !!passeio; parar(); if (!havia && noCeu) { voltarCeu(); havia = true; } else if (!havia && orbita) { centralizar(); falar('select * from galaxia;', linhas(planetas.length)); havia = true; }
@@ -542,7 +557,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
       const topo = n > 5 ? 118 : 136, fim = H - $('.neb-base').offsetHeight - 34, passo = Math.min(86, (fim - topo) / Math.max(1, n - 1));
       itens.forEach((p, i) => { p.mesa = [26, topo + i * passo]; p.lado = 'dir'; p.cabe = W - 56; if (i) fios.push([itens[i - 1], p]); });
     } else if (n <= 5) { // poucos: uma linha do tempo ou de projetos
-      const ordem = orbita.id === 'experiencias' ? [...itens].reverse() : itens, vao = Math.min(300, (W - 220) / (n - 1));
+      const ordem = orbita.id === 'experiencias' ? [...itens].reverse() : itens, vao = Math.min(300, (W - 220) / (n - 1), n > 4 ? (W - 40) / n : 300);
       ordem.forEach((p, i) => { p.mesa = [W / 2 + (i - (n - 1) / 2) * vao, H * 0.27 + (i % 2 ? 26 : -26)]; p.lado = 'baixo'; p.cabe = vao - 34; if (i) fios.push([ordem[i - 1], p]); });
     } else { // muitos: colunas (as tecnologias se agrupam por categoria)
       const grupos = orbita.id === 'stack' ? [...new Set(itens.map((p) => p.info))].map((g) => itens.filter((p) => p.info === g)) : [0, 1, 2].map((k) => itens.slice(k * 5, k * 5 + 5));
@@ -643,6 +658,11 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     if (!calmo && !aberto && !noCeu && !dedos.size) alvo.yaw += dt * (passeio ? 0.05 : 0.018 * Math.min(1, asp / 1.8) * Math.cos(t * 0.07)) * (quer ? 0.3 : 1);
 
     planetas.forEach((p) => { const a = p.ang + giroT * p.vel; p.pos = [Math.cos(a) * p.raio, p.alt + (calmo ? 0 : Math.sin(t * 0.8 + p.ang * 3) * 0.025), Math.sin(a) * p.raio]; });
+    if (destino && aberto !== destino.e.p) destino = null;
+    if (destino) { // o projeto aberto pelo caminho fica na parada, não na órbita
+      const d = destino; d.s = Math.min(1, d.s + dt / (d.volta ? 3.8 : 2.6)); if (!calmo) d.u = d.de + (1 - d.de) * d.s * d.s * (3 - 2 * d.s);
+      d.e.p.pos = d.u < 0 ? trilha.em(d.volta, -d.u) : trilha.em(d.e, d.u);
+    }
     if (passeio) {
       passeio.falta -= dt;
       if (passeio.falta <= 0) seguirPasseio();
@@ -650,7 +670,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     }
     const seguir = aberto || (passeio && passeio.p);
     if (seguir) [alvo.x, alvo.y, alvo.z] = seguir.pos;
-    const k = 1 - Math.exp(-dt * (passeio ? 1.5 : 4.2));
+    const k = 1 - Math.exp(-dt * (passeio ? 1.5 : t < voo ? 2.4 : 4.2));
     for (const c in cam) cam[c] += (alvo[c] - cam[c]) * (calmo ? 1 : k);
     const km = 1 - Math.exp(-dt * 5);
     mouse.forca += ((mouse.on && !calmo ? 1 : 0) - mouse.forca) * km;
@@ -661,7 +681,8 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     const escala = H / (2 * TAN); globo.raioTela = 0.42 * escala / Math.max(0.3, globo.tela[2]);
     perto = dedos.size || introAlvo === 0 || noCeu ? null : achar(mouse.x, mouse.y, 24);
     estrelaPerto = dedos.size || introAlvo === 0 || perto || (!noCeu && !painel.hidden) ? null : ceu.achar(mouse.x, mouse.y, 26, noCeu);
-    tela.style.cursor = dedos.size ? 'grabbing' : perto || estrelaPerto ? 'pointer' : 'grab';
+    paradaPerto = dedos.size || introAlvo === 0 || perto || estrelaPerto || noCeu || orbita || !painel.hidden ? null : trilha.achar(mouse.x, mouse.y, 18);
+    tela.style.cursor = dedos.size ? 'grabbing' : perto || estrelaPerto || paradaPerto ? 'pointer' : 'grab';
     if (quer !== ativo) {
       ativo = quer; cresce = calmo ? 1 : 0;
       ativoRaios = ativo ? Array.from({ length: aberto || orbita && explorando ? 0 : ativo.sol ? 44 : 18 }, () => graos.raios[(Math.random() * graos.raios.length) | 0]) : [];
@@ -703,7 +724,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
       motor.linhas(dAtivas, nLinha, id4, calmo ? 0 : t * 1.25, aberto ? Math.max(chegou, 0.02) : 1);
       let n = 0;
       planetas.forEach((p) => {
-        if (p.tela[2] < 0.2) return;
+        if (p.tela[2] < 0.2 || destino && p === destino.e.p) return; // na parada, quem brilha é o buraco negro ou o pulsar
         const eu = p === ativo, lig = ativo && ativo !== globo && ativo.ligados.has(p), orb = orbita && orbita.id === p.orbita;
         p.brilho = (p.brilho || 1) + ((eu ? 1.7 : lig || orb ? 1.35 : ativo && !ativo.globo || orbita ? 0.42 : 1) - (p.brilho || 1)) * km;
         const c = p.sol ? COR.sol : COR.lilas, s = lim((p.sol ? 0.4 : 0.23) * escala * dpr / p.tela[2] * p.brilho * (calmo ? 1 : 1 + Math.sin(t * 2 + p.ang * 5) * 0.08), (p.sol ? 26 : 16) * dpr, 130 * dpr);
@@ -711,6 +732,8 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
       });
       motor.pontos(dPontos, n, vp, true);
     }
+
+    if (chega > 0) trilha.desenhar({ motor, vp, giro, projetar, W, H, dpr, t, dt, perto: paradaPerto, destino: destino && destino.e, surge: destino ? chega : noCeu || orbita || !painel.hidden ? 0 : chega });
 
     // Constelação: ocupa o céu livre entre os botões, o painel e o horizonte
     if (chega > 0) {
@@ -754,7 +777,8 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     const livre = largo() && !painel.hidden ? W - painel.offsetWidth - 20 : W, baixo = !largo() && !painel.hidden ? H * 0.4 : H;
     const v0 = 1 - lim(ceu.abertura * 1.6, 0, 1); // os nomes da galáxia saem quando o céu abre
     if (ceu.abertura > 0.02) ceu.nomear(caixas, surge, km, [6, largo() ? 56 : 62, livre - 6, !largo() && !painel.hidden ? H * 0.4 : H - 60]); else if (ceu.caixaBase) { const b = ceu.caixaBase; caixas.push([b[0], b[1], b[2] - b[0], b[3] - b[1]]); ceu.nomear([], 0, 1, [0, 0, 0, 0]); }
-    const nota = (p) => fios.length && !p.mesa && p !== aberto ? -1 : p === ativo ? 5 : p === globo ? 4 : ativo && !ativo.globo && ativo.ligados.has(p) ? 3 : orbita && orbita.id === p.orbita ? 2.5 : p.sol ? 2 : 1 - Math.hypot(p.px - mouse.x, p.py - mouse.y) / 150;
+    trilha.nomear(caixas, km, [6, 56, livre - 6, baixo], noCeu || !!orbita || !painel.hidden, projetar, giro);
+    const nota = (p) => destino && p === destino.e.p ? -1 : fios.length && !p.mesa && p !== aberto ? -1 : p === ativo ? 5 : p === globo ? 4 : ativo && !ativo.globo && ativo.ligados.has(p) ? 3 : orbita && orbita.id === p.orbita ? 2.5 : trilha.paradas.some((e) => e.p === p) ? 0 : p.sol ? 2 : 1 - Math.hypot(p.px - mouse.x, p.py - mouse.y) / 150;
     [globo, ...planetas].map((p) => [nota(p), p]).sort((a, b) => b[0] - a[0]).forEach(([v, p]) => {
       const e = p.etq, noMesa = !!p.mesa && p.m > 0.12;
       if (e.classList.contains('no') !== noMesa) { e.classList.toggle('no', noMesa); e.classList.remove('cheia'); e.style.maxWidth = ''; larg.delete(p); }
@@ -781,9 +805,9 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
   }
 
   /* ---------- Entrar e sair ---------- */
-  const aoMedir = () => { medir(); larg.clear(); ceu.refazer(); if (noCeu) { const dx = alvo.dx; olharCeu(); alvo.dx = largo() ? dx : 0; } else if (!aberto && !orbita) alvo.dist = base; };
+  const aoMedir = () => { medir(); larg.clear(); ceu.refazer(); trilha.refazer(); if (noCeu) { const dx = alvo.dx; olharCeu(); alvo.dx = largo() ? dx : 0; } else if (!aberto && !orbita) alvo.dist = base; };
   tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); rodando = false; cancelAnimationFrame(quadro); if (explorando) voltar(); raiz.remove(); aoPerder(); });
-  document.fonts?.ready.then(() => { larg.clear(); ceu.refazer(); });
+  document.fonts?.ready.then(() => { larg.clear(); ceu.refazer(); trilha.refazer(); });
 
   tornarFocavel(false);
 

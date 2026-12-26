@@ -68,6 +68,15 @@ html:not(.explorando) .neb { visibility: hidden; }
 .neb-areas span { color: var(--fraco); font-size: 14px; }
 .neb-areas .escolhida b { color: var(--areia); }
 
+/* paradas do caminho: os projetos principais */
+.neb-parada { text-align: center; }
+.neb-parada b { font: 600 clamp(18px, 1.6vw, 23px)/1.05 var(--titulo); color: #fff; transition: color .3s; }
+.neb-parada small { display: block; margin-top: 3px; font-size: 11px; color: var(--areia); }
+/* fora da vista: o nome fica na borda, apontando para onde girar */
+.neb-parada.borda-esq { text-align: left; } .neb-parada.borda-dir { text-align: right; }
+.neb-parada.borda-esq b::before { content: "← "; color: var(--sol); } .neb-parada.borda-dir b::after { content: " →"; color: var(--sol); }
+.neb-parada.acesa b { color: var(--areia); }
+
 /* controles */
 .neb-topo, .neb-base { transition: opacity .5s; opacity: 0; }
 .neb.viva .neb-topo, .neb.viva .neb-base { opacity: 1; }
