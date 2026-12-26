@@ -476,6 +476,8 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
 
   /* ---------- Mouse, toque e teclado ---------- */
   const dedos = new Map(); let arrasto = 0, pinca = 0, ultClique = 0, cliqueVazio = false;
+  // O céu vem junto com a mão: puxar da esquerda para a direita traz o lado esquerdo. 1,5 faz caminhos e constelação andarem quase igual ao mouse.
+  const porPixel = () => 1.5 * 2 * TAN / H;
   const ndc = (e) => [e.clientX / W * 2 - 1, 1 - e.clientY / H * 2];
   function achar(x, y, raio) {
     let m = null, melhor = raio;
@@ -502,7 +504,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     if (dedos.size === 1) {
       arrasto += Math.abs(dx) + Math.abs(dy); if (arrasto < 6) return; parar();
       if (pego) { pego.puxao[0] += dx; pego.puxao[1] += dy; raiz.classList.add('arrastando'); return; }
-      alvo.yaw -= dx * 0.0055; alvo.inc = lim(alvo.inc + dy * 0.0045, -0.25, 1.45); raiz.classList.add('arrastando');
+      alvo.yaw += dx * porPixel(); alvo.inc = lim(alvo.inc - dy * porPixel(), -0.25, 1.45); raiz.classList.add('arrastando');
     } else {
       arrasto = 99; pego = null; const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
       if (pinca) aproximar(pinca / d); pinca = d;
@@ -670,7 +672,7 @@ export function criarNebulosa({ aoVoltar, aoExplorar, aoPerder, aoTrocarCores, a
     }
     const seguir = aberto || (passeio && passeio.p);
     if (seguir) [alvo.x, alvo.y, alvo.z] = seguir.pos;
-    const k = 1 - Math.exp(-dt * (passeio ? 1.5 : t < voo ? 2.4 : 4.2));
+    const k = 1 - Math.exp(-dt * (passeio ? 1.5 : t < voo ? 2.4 : dedos.size === 1 && arrasto >= 6 ? 16 : 4.2));
     for (const c in cam) cam[c] += (alvo[c] - cam[c]) * (calmo ? 1 : k);
     const km = 1 - Math.exp(-dt * 5);
     mouse.forca += ((mouse.on && !calmo ? 1 : 0) - mouse.forca) * km;
